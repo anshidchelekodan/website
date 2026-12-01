@@ -49,8 +49,9 @@
   <meta name="twitter:image" content="https://www.anshidck.com/anshid-optimized.webp">
 
   <!-- Favicon setup -->
-  <link rel="icon" type="image/webp" href="favicon.webp">
-  <link rel="apple-touch-icon" href="favicon.webp">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/favicon.png">
   <link rel="preload" as="image" href="assets/hero.webp" fetchpriority="high">
   <!-- Resource Hints: Reduce connection latency on mobile -->
   <link rel="preconnect" href="https://www.googletagmanager.com">
@@ -234,7 +235,7 @@
     .navbar.scrolled{background-color:rgba(5,11,10,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);padding:.8rem 0;border-bottom:1px solid rgba(98, 255, 176,.08);box-shadow:0 10px 30px rgba(0,0,0,.5)}
     .navbar .container.container-nav{display:flex;justify-content:space-between;align-items:center}
     .logo-group{display:flex;align-items:center;gap:2.5rem}
-    .logo{font-size:1.5rem;font-weight:800;letter-spacing:1px}
+    .logo{font-size:1.5rem;font-weight:800;letter-spacing:1px}.header-logo-img{width:228px;max-width:228px;height:auto;max-height:66px;object-fit:contain;display:block;transition:opacity 0.3s ease;}@media(max-width:768px){.header-logo-img{width:170px;max-width:170px;max-height:50px;}}
     .nav-links{display:flex;list-style:none;gap:30px;align-items:center}
     .nav-links a{color:var(--text-primary);font-weight:500;font-size:.95rem}
     .nav-links a.active{color:var(--accent-color)}
@@ -1067,7 +1068,7 @@
     <nav class="navbar">
       <div class="container container-nav">
         <div class="logo-group">
-          <a href="./" class="logo">Anshid Ck<span class="text-accent">.</span></a>
+          <a href="./" class="logo"><img src="/Header name.png" alt="Anshid CK – Digital Marketing Strategist" class="header-logo-img"></a>
           <div class="header-socials">
             <a href="https://www.instagram.com/_anshee___" target="_blank" aria-label="Follow me on Instagram"><i class="fab fa-instagram"></i></a>
             <a href="https://www.linkedin.com/in/mohammad-anshid-ck-9123462aa" target="_blank" aria-label="Connect with me on LinkedIn"><i
@@ -1080,7 +1081,7 @@
         <ul class="nav-links">
           <!-- Mobile Menu Header -->
           <li class="mobile-nav-header">
-            <span class="logo">Anshid Ck<span class="text-accent">.</span></span>
+            <span class="logo"><img src="/Header name.png" alt="Anshid CK – Digital Marketing Strategist" class="header-logo-img"></span>
             <button class="close-menu-btn" aria-label="Close menu">&times;</button>
           </li>
 
@@ -1335,6 +1336,15 @@
         </div>
 
         <div class="portfolio-grid" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:1.5rem;">
+          <article class="work-card animate reveal-up">
+            <div class="work-card-body">
+              <span class="work-card-industry">MEP Engineering</span>
+              <h3><a href="case-study/a-square-mep-consultants/">A-SQUARE MEP CONSULTANTS</a></h3>
+              <p class="work-card-services">B2B Strategy · Social Media · Local SEO · GBP</p>
+              <p class="work-card-challenge">Digital marketing, technical content strategy, and brand visibility for an MEP consultancy in Bengaluru.</p>
+              <a href="case-study/a-square-mep-consultants/" class="btn btn-primary" aria-label="View A-SQUARE MEP CONSULTANTS case study">View Case Study</a>
+            </div>
+          </article>
           <article class="work-card animate reveal-up">
             <div class="work-card-body">
               <span class="work-card-industry">B2B Equipment</span>
