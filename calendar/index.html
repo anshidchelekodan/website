@@ -197,12 +197,12 @@
         }
 
         .day.booked {
-            background: rgba(46, 230, 166, 0.15); /* Muted orange-red tint */
-            color: rgba(255, 255, 255, 0.3);
+            background: rgba(239, 68, 68, 0.12);
+            color: rgba(255, 255, 255, 0.35);
             cursor: not-allowed;
             text-decoration: line-through;
             pointer-events: none;
-            border: 1px solid rgba(46, 230, 166, 0.3);
+            border: 1px solid rgba(239, 68, 68, 0.32);
         }
 
         /* ===== BIRTHDAY DAY — June 29 ===== */
@@ -365,11 +365,48 @@
             position: absolute;
             font-size: 0.55rem;
             bottom: 6px;
-            color: var(--accent-color);
-            opacity: 0.6;
+            color: #f87171;
+            opacity: 0.85;
             font-weight: 800;
             text-transform: uppercase;
             letter-spacing: 0.5px;
+        }
+
+        .day.reserved {
+            background: rgba(98, 255, 176, 0.07);
+            color: rgba(255, 255, 255, 0.85);
+            border: 1px solid rgba(98, 255, 176, 0.32);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            padding: 2px;
+            overflow: hidden;
+        }
+        .day.reserved:hover {
+            background: rgba(98, 255, 176, 0.14);
+            border-color: var(--accent-color);
+            transform: translateY(-3px);
+        }
+        .day.reserved::after {
+            content: 'Unavailable';
+            position: static;
+            display: inline-block;
+            max-width: calc(100% - 4px);
+            padding: 1px 3px;
+            border-radius: 4px;
+            background: rgba(98, 255, 176, 0.14);
+            color: var(--accent-color);
+            font-size: clamp(0.38rem, 0.7vw, 0.48rem);
+            font-weight: 600;
+            line-height: 1.1;
+            text-transform: none;
+            letter-spacing: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         /* Time Slots */
@@ -418,13 +455,24 @@
         }
 
         .slot.booked {
-            background: rgba(255, 255, 255, 0.02);
-            border: 1px solid rgba(255, 255, 255, 0.04);
-            color: rgba(255, 255, 255, 0.25);
+            background: rgba(239, 68, 68, 0.08);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            color: rgba(255, 255, 255, 0.35);
             text-decoration: line-through;
             cursor: not-allowed;
             pointer-events: none;
-            opacity: 0.5;
+            opacity: 0.65;
+            position: relative;
+        }
+        .slot.booked::after {
+            content: 'Booked';
+            display: block;
+            font-size: 0.62rem;
+            color: #f87171;
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-top: 2px;
         }
 
         .booking-footer {
@@ -1389,12 +1437,16 @@
                             <span style="width: 8px; height: 8px; background: #25D366; border-radius: 50%; box-shadow: 0 0 5px #25D366;"></span> Available
                         </div>
                         <div style="display: flex; align-items: center; gap: 5px;">
-                            <span style="width: 8px; height: 8px; background: rgba(46, 230, 166, 0.4); border-radius: 50%; border: 1px solid rgba(46, 230, 166, 0.3);"></span> Booked
+                            <span style="width: 8px; height: 8px; background: rgba(239, 68, 68, 0.65); border-radius: 50%; border: 1px solid rgba(239, 68, 68, 0.5);"></span> Booked
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 5px;">
+                            <span style="width: 8px; height: 8px; background: rgba(98, 255, 176, 0.45); border-radius: 50%; border: 1px solid var(--accent-color);"></span> Reserved
                         </div>
                         <div style="display: flex; align-items: center; gap: 5px;">
                             <span style="width: 8px; height: 8px; background: transparent; border: 1px solid rgba(255,255,255,0.1); border-radius: 50%;"></span> Holiday
                         </div>
                     </div>
+                    <p style="margin-top: 0.85rem; margin-bottom: 0; text-align: center; font-size: 0.8rem; color: var(--text-secondary);">Choose an available slot that works for you. Bookings are confirmed by email.</p>
 
                     <div id="timeHeadline" style="margin-top: 2rem; font-weight: 700; color: #fff; display: none; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px;">Step 2: Select Time</div>
                     <div class="time-slots" id="timeSlots">
@@ -1583,6 +1635,20 @@
             const ALL_SLOTS = ["10:00 AM", "11:30 AM", "01:00 PM", "02:30 PM", "04:00 PM"];
             const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
+            // --- PERSONALLY RESERVED DATES (YYYY-MM: [day numbers]) ---
+            // Separate from customer bookings; never written to Google Sheets.
+            const RESERVED_DATES_BY_MONTH = {
+                "2027-01": [20, 21, 22, 23, 24, 25, 26, 27, 28],
+                "2027-02": [],
+                "2027-03": []
+            };
+
+            function isReservedDate(y, m, d) {
+                const ym = `${y}-${pad2(m + 1)}`;
+                const list = RESERVED_DATES_BY_MONTH[ym];
+                return Array.isArray(list) && list.includes(d);
+            }
+
             // --- ASIA/KOLKATA (IST) TIMEZONE HELPERS ---
             function getISTNow() {
                 const parts = new Intl.DateTimeFormat('en-US', {
@@ -1765,6 +1831,17 @@
                     if (isPast || isSunday) {
                         dayEl.classList.add('disabled');
                         if (isSunday) dayEl.setAttribute('title', 'Holiday');
+                    } else if (isReservedDate(year, month, i)) {
+                        dayEl.classList.add('reserved');
+                        dayEl.setAttribute('title', 'Unavailable');
+                        dayEl.onclick = () => {
+                            document.querySelectorAll('.day').forEach(d => d.classList.remove('selected'));
+                            selectedDateKey = null;
+                            timeSlots.classList.remove('active');
+                            timeHeadline.style.display = 'none';
+                            bookingFooter.classList.remove('active');
+                            openReservedDatePopup();
+                        };
                     } else if (isFullyBooked) {
                         dayEl.classList.add('booked');
                         dayEl.setAttribute('title', 'All slots booked');
@@ -1858,6 +1935,13 @@
                 }
 
                 const dateKey = parseDateToKey(date);
+                if (dateKey) {
+                    const [ry, rm, rd] = dateKey.split('-').map(Number);
+                    if (isReservedDate(ry, rm - 1, rd)) {
+                        openReservedDatePopup();
+                        return;
+                    }
+                }
                 const formData = {
                     action: "book",
                     name: name,
@@ -2288,6 +2372,34 @@
             <p style="font-size: 0.78rem; color: rgba(255,255,255,0.25); margin: 0; letter-spacing: 0.3px;">Alternatively, reach me on WhatsApp for urgent queries.</p>
         </div>
     </div>
+    <!-- Reserved Date Unavailable Popup -->
+    <div class="bday-overlay" id="reservedDatePopup" role="dialog" aria-modal="true" aria-labelledby="reservedPopupTitle" style="z-index: 999999;">
+        <div class="bday-card" style="max-width: 440px; border-color: rgba(98, 255, 176, 0.35); padding: 2.5rem 2rem;">
+            <div style="width: 64px; height: 64px; border-radius: 50%; background: rgba(98, 255, 176, 0.12); border: 1px solid rgba(98, 255, 176, 0.35); display: flex; align-items: center; justify-content: center; margin: 0 auto 1.25rem;">
+                <i class="fas fa-calendar-times" style="font-size: 1.6rem; color: var(--accent-color);"></i>
+            </div>
+            <h3 id="reservedPopupTitle" style="font-size: 1.45rem; font-weight: 800; color: var(--accent-color); margin-bottom: 0.75rem;">Date Unavailable</h3>
+            <p style="font-size: 0.95rem; color: rgba(255, 255, 255, 0.78); line-height: 1.65; margin-bottom: 1.75rem;">
+                This date isn't available for strategy sessions. Please choose another date.
+            </p>
+            <button type="button" class="bday-close-btn" onclick="closeReservedDatePopup()" style="background: var(--accent-color); color: #050807; box-shadow: 0 10px 25px rgba(98, 255, 176, 0.25);">
+                Choose Another Date
+            </button>
+        </div>
+    </div>
+    <script>
+        function openReservedDatePopup() {
+            const p = document.getElementById('reservedDatePopup');
+            if (p) p.classList.add('active');
+        }
+        function closeReservedDatePopup() {
+            const p = document.getElementById('reservedDatePopup');
+            if (p) p.classList.remove('active');
+        }
+        document.getElementById('reservedDatePopup')?.addEventListener('click', (e) => {
+            if (e.target.id === 'reservedDatePopup') closeReservedDatePopup();
+        });
+    </script>
 </body>
 
 </html>
