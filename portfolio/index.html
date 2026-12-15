@@ -30,19 +30,33 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "itemListElement": [
+    "@graph": [
       {
-        "@type": "ListItem",
-        "position": 1,
-        "name": "Home",
-        "item": "https://www.anshidck.com/"
+        "@type": "CollectionPage",
+        "@id": "https://www.anshidck.com/portfolio/#webpage",
+        "url": "https://www.anshidck.com/portfolio/",
+        "name": "Selected Work & Case Studies | Muhammed Anshid Chelekodan",
+        "isPartOf": { "@id": "https://www.anshidck.com/#website" },
+        "about": { "@id": "https://www.anshidck.com/#business" },
+        "author": { "@id": "https://www.anshidck.com/#person" }
       },
       {
-        "@type": "ListItem",
-        "position": 2,
-        "name": "Portfolio",
-        "item": "https://www.anshidck.com/portfolio/"
+        "@type": "BreadcrumbList",
+        "@id": "https://www.anshidck.com/portfolio/#breadcrumb",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.anshidck.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Portfolio",
+            "item": "https://www.anshidck.com/portfolio/"
+          }
+        ]
       }
     ]
   }
@@ -156,7 +170,7 @@
   <section class="page-header">
     <div class="container animate stagger-1">
       <h1>Selected Work</h1>
-      <p>Case studies in search, paid media, social, and brand systems — by Muhammed Anshid Chelekodan, a digital marketing strategist based in Malappuram.</p>
+      <p>Case studies in search, paid media, social, and brand systems — by Muhammed Anshid Chelekodan, based in Edakkara, Malappuram, Kerala (PIN 679331), serving businesses across Malappuram, Kerala, and beyond.</p>
     </div>
   </section>
 
@@ -173,6 +187,7 @@
         <button type="button" class="work-filter-btn" data-filter="branding">Branding</button>
       </div>
 
+      <h2 class="visually-hidden">Case Studies &amp; Client Work</h2>
       <div class="work-grid">
 
         <!-- A-SQUARE MEP CONSULTANTS -->
