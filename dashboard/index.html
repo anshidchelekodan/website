@@ -47,6 +47,11 @@
       padding: 0;
     }
 
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
     body {
       background-color: var(--bg-color);
       color: var(--text-primary);
@@ -55,7 +60,6 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      overflow-x: hidden;
       background-image: 
         radial-gradient(circle at 15% 10%, rgba(46, 230, 166, 0.05) 0%, transparent 40%),
         radial-gradient(circle at 85% 60%, rgba(46, 230, 166, 0.04) 0%, transparent 45%);
@@ -70,10 +74,11 @@
     /* Container */
     .dashboard-container {
       width: 100%;
-      max-width: 1400px;
+      max-width: min(1400px, 100vw);
       margin: 0 auto;
       padding: 1.5rem clamp(1rem, 3vw, 2.5rem);
       flex: 1;
+      min-width: 0;
     }
 
     /* Top Navigation Bar */
@@ -90,7 +95,9 @@
     .brand-group {
       display: flex;
       align-items: center;
-      gap: 1rem;
+      gap: 0.75rem 1rem;
+      flex-wrap: wrap;
+      min-width: 0;
     }
 
     .brand-logo {
@@ -208,6 +215,8 @@
 
     .filter-pills {
       display: inline-flex;
+      flex-wrap: wrap;
+      max-width: 100%;
       background: rgba(255, 255, 255, 0.04);
       padding: 4px;
       border-radius: var(--radius-sm);
@@ -274,6 +283,7 @@
       transition: var(--transition);
       position: relative;
       overflow: hidden;
+      min-width: 0;
     }
 
     .card:hover {
@@ -303,9 +313,18 @@
     /* Overview KPI Grid */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 1.2rem;
       margin-bottom: 2rem;
+    }
+
+    @media (min-width: 1100px) {
+      .kpi-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      #sec-live .kpi-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
     }
 
     .kpi-card {
@@ -350,14 +369,14 @@
     /* Grid Layouts */
     .grid-2col {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(450px, 100%), 1fr));
       gap: 1.5rem;
       margin-bottom: 2rem;
     }
 
     @media (max-width: 600px) {
       .grid-2col {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
     }
 
@@ -617,13 +636,139 @@
       text-align: left;
     }
 
+    /* Section Quick Navigation */
+    .section-nav {
+      display: flex;
+      gap: 8px;
+      max-width: 100%;
+      min-width: 0;
+      overflow-x: auto;
+      padding: 0.75rem 0 0.5rem 0;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      margin-bottom: 0.5rem;
+    }
+    .section-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .section-nav a {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .section-nav a:hover {
+      color: var(--accent-color);
+      border-color: var(--card-border);
+      background: var(--accent-soft);
+    }
+
+    .section-block {
+      margin-bottom: 2rem;
+      scroll-margin-top: 20px;
+    }
+
+    .section-heading-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin: 2rem 0 1rem 0;
+    }
+
+    .section-heading-row h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #FFF;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-heading-row h2 i {
+      color: var(--accent-color);
+    }
+
+    .grid-3col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .intel-note {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.9rem;
+      margin-top: 0.85rem;
+      line-height: 1.5;
+    }
+
+    .variant-pill {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 0.65rem;
+      font-weight: 600;
+      background: rgba(46, 230, 166, 0.1);
+      color: var(--accent-color);
+      border: 1px solid rgba(46, 230, 166, 0.22);
+      cursor: help;
+    }
+
+    @media (max-width: 768px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.85rem;
+      }
+      .kpi-card {
+        min-width: 0;
+        padding: 1.1rem;
+      }
+      .kpi-value {
+        font-size: 1.45rem;
+      }
+      .kpi-sub {
+        flex-wrap: wrap;
+      }
+      .card-header {
+        flex-wrap: wrap;
+        gap: 0.75rem;
+      }
+      .lock-card {
+        padding: 2rem 1.35rem;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .kpi-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
     /* Print / PDF Styling */
     @media print {
       body {
         background: #FFF !important;
         color: #000 !important;
       }
-      .top-nav, .filter-bar, .modal-overlay, .btn {
+      .top-nav, .section-nav, .filter-bar, .modal-overlay, .btn {
         display: none !important;
       }
       .card {
@@ -646,6 +791,9 @@
        ======================================================== -->
   <div id="auth-gate">
     <div class="lock-card">
+      <div style="margin-bottom: 1.25rem;">
+        <img src="/header-logo.png" alt="Anshid CK – Digital Marketing Strategist" style="width: 170px; max-width: 180px; height: auto; max-height: 48px; object-fit: contain; display: block; margin: 0 auto;">
+      </div>
       <div class="lock-icon-wrap">
         <i class="fas fa-shield-halved"></i>
       </div>
@@ -682,16 +830,19 @@
       <header class="top-nav">
         <div class="brand-group">
           <a href="/" class="brand-logo">
-            <img src="/Header name.png" alt="Anshid CK – Digital Marketing Strategist" style="width: 170px; max-width: 180px; height: auto; max-height: 48px; object-fit: contain; display: block;">
+            <img src="/header-logo.png" alt="Anshid CK – Digital Marketing Strategist" style="width: 170px; max-width: 180px; height: auto; max-height: 48px; object-fit: contain; display: block;">
           </a>
           <span class="status-badge live">GA4 Active</span>
           <span id="prop-id-pill" class="badge-tag">Loading property...</span>
         </div>
 
         <div class="nav-actions">
-          <!-- Refresh -->
-          <button id="btn-refresh" class="btn btn-outline" title="Refresh Live Data">
-            <i class="fas fa-arrows-rotate"></i> Refresh
+          <!-- Refresh Controls -->
+          <button id="btn-refresh-all" class="btn btn-outline" title="Refresh both historical analytics and live visitor data">
+            <i class="fas fa-arrows-rotate"></i> Refresh All
+          </button>
+          <button id="btn-refresh-historical" class="btn btn-outline" title="Refresh historical GA4 reports only">
+            <i class="fas fa-chart-line"></i> Analytics
           </button>
 
           <!-- Export Dropdown Trigger -->
@@ -748,11 +899,37 @@
       </div>
 
       <!-- Notification / Error Banner -->
-      <div id="alert-banner" style="display: none; padding: 1rem 1.25rem; border-radius: var(--radius-sm); margin-bottom: 1.5rem; font-size: 0.85rem; align-items: center; justify-content: space-between;"></div>
+      <div id="alert-banner" style="display: none; padding: 0.85rem 1.15rem; border-radius: var(--radius-sm); margin-bottom: 1.5rem; font-size: 0.85rem; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
+        <span id="alert-banner-msg"></span>
+        <button type="button" id="btn-alert-retry" class="btn btn-outline" style="display: none; padding: 4px 10px; font-size: 0.74rem;">
+          <i class="fas fa-rotate-right"></i> Retry
+        </button>
+      </div>
+
+      <!-- Section Quick Navigation -->
+      <nav class="section-nav" aria-label="Dashboard Sections">
+        <a href="#sec-overview"><i class="fas fa-gauge-high"></i> Overview</a>
+        <a href="#sec-live"><i class="fas fa-tower-broadcast"></i> Live Visitors</a>
+        <a href="#sec-visitor-intel"><i class="fas fa-clock"></i> Visitor Intelligence</a>
+        <a href="#sec-sources"><i class="fas fa-share-nodes"></i> Traffic Sources</a>
+        <a href="#sec-pages"><i class="fas fa-newspaper"></i> Pages &amp; Landing</a>
+        <a href="#sec-devices-geo"><i class="fas fa-earth-asia"></i> Devices &amp; Geo</a>
+        <a href="#sec-conversions"><i class="fas fa-handshake"></i> Conversions</a>
+      </nav>
 
       <!-- ====================================================
            1. EXECUTIVE OVERVIEW METRICS
            ==================================================== -->
+      <div id="sec-overview" class="section-heading-row">
+        <h2><i class="fas fa-chart-pie"></i> Historical Overview <span class="badge-tag">GA4 Core Report</span></h2>
+        <div style="display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;">
+          <span id="hist-sync-indicator" class="badge-tag" style="display: none; align-items: center; gap: 6px; background: var(--accent-soft); color: var(--accent-color); border: 1px solid var(--card-border);">
+            <i class="fas fa-circle-notch fa-spin"></i> Updating analytics...
+          </span>
+          <span style="font-size: 0.76rem; color: var(--text-muted);" id="overview-meta-note">Timezone: Asia/Kolkata (IST)</span>
+        </div>
+      </div>
+
       <section class="kpi-grid">
         <!-- Visitors -->
         <div class="card kpi-card">
@@ -767,6 +944,19 @@
           </div>
         </div>
 
+        <!-- New vs Returning -->
+        <div class="card kpi-card">
+          <div class="kpi-label">
+            <span>New / Returning Users</span>
+            <i class="fas fa-user-plus"></i>
+          </div>
+          <div class="kpi-value" id="kpi-new-returning">—</div>
+          <div class="kpi-sub">
+            <span class="badge-tag" id="kpi-new-share">0% new</span>
+            <span id="kpi-returning-sub">returning visitors</span>
+          </div>
+        </div>
+
         <!-- Sessions -->
         <div class="card kpi-card">
           <div class="kpi-label">
@@ -775,8 +965,8 @@
           </div>
           <div class="kpi-value" id="kpi-sessions">—</div>
           <div class="kpi-sub">
-            <span class="badge-tag">Visits</span>
-            <span>browsing instances</span>
+            <span class="badge-tag" id="kpi-sessions-per-user">— / user</span>
+            <span>sessions per user</span>
           </div>
         </div>
 
@@ -801,7 +991,7 @@
           </div>
           <div class="kpi-value" id="kpi-engagement">—</div>
           <div class="kpi-sub">
-            <span class="badge-tag">Quality</span>
+            <span class="badge-tag" id="kpi-engaged-sessions">0 engaged</span>
             <span>sessions &gt; 10s or 2+ views</span>
           </div>
         </div>
@@ -814,152 +1004,444 @@
           </div>
           <div class="kpi-value" id="kpi-duration">—</div>
           <div class="kpi-sub">
-            <span class="badge-tag accent">Per Active User</span>
-            <span>attention time per visitor</span>
+            <span class="badge-tag accent" id="kpi-avg-session">Session: —</span>
+            <span>active attention / user</span>
           </div>
         </div>
       </section>
 
       <!-- ====================================================
-           2. VISITOR TRENDS & TIMELINE
+           2. LIVE VISITORS (GA4 REALTIME API)
            ==================================================== -->
-      <section class="card" style="margin-bottom: 2rem;">
-        <div class="card-header">
-          <div class="card-title">
-            <i class="fas fa-chart-line"></i> Visitor Traffic Trends
-          </div>
-          <div class="filter-pills" style="padding: 2px;">
-            <button class="pill-btn active" onclick="switchTrendMetric('views', event)">Pageviews</button>
-            <button class="pill-btn" onclick="switchTrendMetric('users', event)">Visitors</button>
-            <button class="pill-btn" onclick="switchTrendMetric('sessions', event)">Sessions</button>
+      <section id="sec-live" class="section-block">
+        <div class="section-heading-row">
+          <h2><i class="fas fa-tower-broadcast"></i> Live Visitors <span class="status-badge live">Realtime API</span></h2>
+          <div style="display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;">
+            <span id="rt-sync-indicator" class="badge-tag" style="display: none; align-items: center; gap: 6px; background: var(--accent-soft); color: var(--accent-color); border: 1px solid var(--card-border);">
+              <i class="fas fa-circle-notch fa-spin"></i> Updating...
+            </span>
+            <span id="rt-updated-at" style="font-size: 0.76rem; color: var(--text-secondary);">Last updated: —</span>
+            <span id="rt-countdown" class="badge-tag" style="font-size: 0.72rem; min-width: 96px; text-align: center;">Auto: 30s</span>
+            <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.76rem; color: var(--text-secondary); cursor: pointer;">
+              <input type="checkbox" id="rt-auto-toggle" checked style="accent-color: var(--accent-color);"> Auto
+            </label>
+            <select id="rt-interval-select" aria-label="Realtime refresh interval" style="background: rgba(255,255,255,0.04); color: var(--text-primary); border: 1px solid rgba(255,255,255,0.12); border-radius: 6px; padding: 4px 8px; font-family: inherit; font-size: 0.74rem; color-scheme: dark;">
+              <option value="15">15s</option>
+              <option value="30" selected>30s</option>
+              <option value="60">60s</option>
+              <option value="120">2m</option>
+            </select>
+            <button id="btn-rt-refresh" class="btn btn-outline" style="padding: 5px 12px; font-size: 0.76rem;">
+              <i class="fas fa-rotate"></i> Refresh Live
+            </button>
           </div>
         </div>
-        <div class="chart-wrap">
-          <canvas id="trendChart"></canvas>
+
+        <div id="rt-alert" style="display: none; padding: 0.75rem 1rem; border-radius: var(--radius-sm); margin-bottom: 1rem; font-size: 0.8rem; background: rgba(255, 184, 0, 0.12); color: #FFB800; border: 1px solid rgba(255, 184, 0, 0.3); align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
+          <span id="rt-alert-text" style="display: inline-flex; align-items: center; gap: 8px;"><i class="fas fa-triangle-exclamation"></i> <span id="rt-alert-msg"></span></span>
+          <button type="button" id="btn-rt-retry" class="btn btn-outline" style="padding: 4px 10px; font-size: 0.74rem; border-color: rgba(255, 184, 0, 0.45); color: #FFB800;">
+            <i class="fas fa-rotate-right"></i> Retry
+          </button>
+        </div>
+
+        <div id="rt-metric-note" style="display: none; margin-bottom: 1rem; font-size: 0.76rem; color: var(--text-secondary); background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.08); border-radius: var(--radius-sm); padding: 0.65rem 0.9rem;">
+          <i class="fas fa-circle-info" style="color: var(--accent-color); margin-right: 6px;"></i>
+          <span id="rt-metric-note-text"></span>
+        </div>
+
+        <div class="kpi-grid" style="margin-bottom: 1.5rem;">
+          <div class="card kpi-card">
+            <div class="kpi-label"><span>Active Users <span class="badge-tag accent" style="margin-left:4px; font-size:0.62rem;">5 MIN</span></span><i class="fas fa-bolt"></i></div>
+            <div class="kpi-value" id="rt-users-5m">—</div>
+            <div class="kpi-sub"><span class="badge-tag accent">Last 5 Min</span><span>rolling live window</span></div>
+          </div>
+          <div class="card kpi-card">
+            <div class="kpi-label"><span>Active Users <span class="badge-tag" style="margin-left:4px; font-size:0.62rem;">30 MIN</span></span><i class="fas fa-users-viewfinder"></i></div>
+            <div class="kpi-value" id="rt-users-30m">—</div>
+            <div class="kpi-sub"><span class="badge-tag">Last 30 Min</span><span>GA4 realtime window</span></div>
+          </div>
+          <div class="card kpi-card">
+            <div class="kpi-label"><span>Live Pageviews <span class="badge-tag" style="margin-left:4px; font-size:0.62rem;">30 MIN</span></span><i class="fas fa-eye"></i></div>
+            <div class="kpi-value" id="rt-views-30m">—</div>
+            <div class="kpi-sub"><span class="badge-tag accent" id="rt-views-5m">0 in last 5m</span><span>total 30m screen views</span></div>
+          </div>
+          <div class="card kpi-card">
+            <div class="kpi-label"><span>Live Events <span class="badge-tag" style="margin-left:4px; font-size:0.62rem;">30 MIN</span></span><i class="fas fa-wave-square"></i></div>
+            <div class="kpi-value" id="rt-events-30m">—</div>
+            <div class="kpi-sub"><span class="badge-tag accent" id="rt-events-5m">0 in last 5m</span><span>total 30m interactions</span></div>
+          </div>
+        </div>
+
+        <div class="grid-2col">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="fas fa-chart-column"></i> Last 30 Minutes Activity (IST)</div>
+              <span class="badge-tag accent">Per Minute</span>
+            </div>
+            <div class="chart-wrap" style="height: 210px;">
+              <canvas id="realtimeChart"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="fas fa-window-maximize"></i> Active Pages / Screens (30 Min)</div>
+              <span class="badge-tag">Live</span>
+            </div>
+            <div class="table-container" style="max-height: 220px; overflow-y: auto;">
+              <table id="rt-pages-table">
+                <thead>
+                  <tr><th>Page / Screen Title</th><th>Active Users</th><th>Views</th></tr>
+                </thead>
+                <tbody><tr><td colspan="3" style="text-align:center; color: var(--text-muted);">Loading realtime pages...</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-3col">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="fas fa-laptop-code"></i> Live Devices</div>
+              <span class="badge-tag">30 Min</span>
+            </div>
+            <div id="rt-devices-list" style="display:flex; flex-direction:column; gap:0.75rem;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="fas fa-location-dot"></i> Live Locations (Approx.)</div>
+              <span class="badge-tag">30 Min</span>
+            </div>
+            <div class="table-container" style="max-height: 200px; overflow-y: auto;">
+              <table id="rt-geo-table">
+                <thead><tr><th>Location</th><th>Active Users</th></tr></thead>
+                <tbody><tr><td colspan="2" style="text-align:center; color: var(--text-muted);">Loading...</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="fas fa-list-check"></i> Live Event Stream</div>
+              <span class="badge-tag">30 Min</span>
+            </div>
+            <div class="table-container" style="max-height: 200px; overflow-y: auto;">
+              <table id="rt-events-table">
+                <thead><tr><th>Event</th><th>Count</th><th>Share</th></tr></thead>
+                <tbody><tr><td colspan="3" style="text-align:center; color: var(--text-muted);">Loading...</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="intel-note">
+          <i class="fas fa-circle-info" style="color: var(--accent-color); margin-right: 6px;"></i>
+          <strong>Realtime Scope Notice:</strong> Metrics above come directly from the GA4 Realtime Data API (rolling 5-min &amp; 30-min windows, distinct from historical core reports). GA4 Realtime API does not expose anonymous individual visitor identities or session source/medium attribution; see Traffic Sources below for historical source attribution.
         </div>
       </section>
 
       <!-- ====================================================
-           3. CHANNELS & TRAFFIC SOURCES (2-COL)
+           3. VISITOR INTELLIGENCE & TIMELINES
            ==================================================== -->
-      <section class="grid-2col">
-        <!-- Channels Doughnut -->
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title">
-              <i class="fas fa-layer-group"></i> Default Channel Group
-            </div>
-            <span class="badge-tag">Acquisition</span>
-          </div>
-          <div class="chart-wrap" style="height: 250px;">
-            <canvas id="channelChart"></canvas>
-          </div>
-          <div id="channels-list" style="margin-top: 1rem;"></div>
+      <section id="sec-visitor-intel" class="section-block">
+        <div class="section-heading-row">
+          <h2><i class="fas fa-clock"></i> Visitor Intelligence &amp; Arrival Patterns <span class="badge-tag">Asia/Kolkata (IST)</span></h2>
+          <span style="font-size: 0.76rem; color: var(--text-secondary);" id="intel-peak-summary">Peak activity loading...</span>
         </div>
 
-        <!-- Sources Table -->
-        <div class="card">
+        <div class="card" style="margin-bottom: 1.5rem;">
           <div class="card-header">
             <div class="card-title">
-              <i class="fas fa-globe"></i> Top Sources &amp; Mediums
+              <i class="fas fa-chart-line"></i> Daily Visitor Traffic Trends
             </div>
-            <span class="badge-tag">Referrers</span>
+            <div class="filter-pills" style="padding: 2px;">
+              <button class="pill-btn active" onclick="switchTrendMetric('views', event)">Pageviews</button>
+              <button class="pill-btn" onclick="switchTrendMetric('users', event)">Visitors</button>
+              <button class="pill-btn" onclick="switchTrendMetric('sessions', event)">Sessions</button>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="trendChart"></canvas>
+          </div>
+        </div>
+
+        <div class="grid-2col">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="fas fa-clock-rotate-left"></i> Hourly Arrival Pattern (IST)</div>
+              <span class="badge-tag accent" id="peak-hour-pill">Peak: —</span>
+            </div>
+            <div class="chart-wrap" style="height: 240px;">
+              <canvas id="hourlyChart"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="fas fa-user-group"></i> New vs Returning &amp; Busiest Days</div>
+              <span class="badge-tag" id="peak-day-pill">Busiest: —</span>
+            </div>
+            <div class="table-container" style="margin-bottom: 1rem;">
+              <table id="new-returning-table">
+                <thead>
+                  <tr><th>Segment</th><th>Users</th><th>Sessions</th><th>Eng. Rate</th><th>Avg Session</th></tr>
+                </thead>
+                <tbody><tr><td colspan="5" style="text-align:center; color: var(--text-muted);">Loading...</td></tr></tbody>
+              </table>
+            </div>
+            <div id="busiest-days-bars" style="display:flex; flex-direction:column; gap:6px;"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><i class="fas fa-calendar-day"></i> Recent Recorded Activity Windows (IST)</div>
+            <span class="badge-tag" id="latest-activity-pill">Latest: —</span>
+          </div>
+          <div class="table-container" style="max-height: 250px; overflow-y: auto;">
+            <table id="activity-windows-table">
+              <thead>
+                <tr><th>Date (IST)</th><th>Arrival Hour Window</th><th>Active Users</th><th>Sessions</th><th>Pageviews</th></tr>
+              </thead>
+              <tbody><tr><td colspan="5" style="text-align:center; color: var(--text-muted);">Loading activity windows...</td></tr></tbody>
+            </table>
+          </div>
+          <div class="intel-note">
+            <i class="fas fa-shield-halved" style="color: var(--accent-color); margin-right: 6px;"></i>
+            GA4 Data API reports aggregate session start/activity windows and average session duration in your property timezone (Asia/Kolkata). Exact individual visitor exit timestamps are not exposed by GA4 and are never fabricated.
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================
+           4. CHANNELS, TRAFFIC SOURCES & CAMPAIGNS
+           ==================================================== -->
+      <section id="sec-sources" class="section-block">
+        <div class="section-heading-row">
+          <h2><i class="fas fa-share-nodes"></i> Traffic Source &amp; Campaign Intelligence</h2>
+          <span class="badge-tag">Source / Medium / UTM</span>
+        </div>
+
+        <div class="card" style="margin-bottom: 1.5rem;">
+          <div class="card-header">
+            <div class="card-title"><i class="fas fa-diagram-project"></i> Categorized Acquisition Sources (AI Referrals, LinkedIn, Organic, Direct &amp; Paid)</div>
+            <span class="badge-tag accent">Exact Attribution</span>
           </div>
           <div class="table-container">
-            <table id="sources-table">
+            <table id="source-categories-table">
               <thead>
                 <tr>
-                  <th>Source / Medium</th>
-                  <th>Sessions</th>
+                  <th>Source Category</th>
                   <th>Users</th>
+                  <th>Sessions</th>
+                  <th>Pageviews</th>
+                  <th>Engagement Rate</th>
+                  <th>Conversions</th>
+                  <th>Conv. Rate</th>
                 </tr>
               </thead>
-              <tbody>
-                <tr><td colspan="3" style="text-align:center; color: var(--text-muted);">Loading data...</td></tr>
-              </tbody>
+              <tbody><tr><td colspan="7" style="text-align:center; color: var(--text-muted);">Loading source categories...</td></tr></tbody>
             </table>
           </div>
         </div>
-      </section>
 
-      <!-- ====================================================
-           4. TOP PERFORMING PAGES & BLOG POSTS
-           ==================================================== -->
-      <section class="card" style="margin-bottom: 2rem;">
-        <div class="card-header">
-          <div class="card-title">
-            <i class="fas fa-newspaper"></i> Top-Performing Content &amp; Pages
+        <section class="grid-2col">
+          <!-- Channels Doughnut -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <i class="fas fa-layer-group"></i> Default Channel Group
+              </div>
+              <span class="badge-tag">Acquisition</span>
+            </div>
+            <div class="chart-wrap" style="height: 250px;">
+              <canvas id="channelChart"></canvas>
+            </div>
+            <div id="channels-list" style="margin-top: 1rem;"></div>
           </div>
-          <div class="filter-pills" style="padding: 2px;">
-            <button class="pill-btn active" onclick="filterPages('all', event)">All Pages</button>
-            <button class="pill-btn" onclick="filterPages('blog', event)">Blog Articles Only</button>
-          </div>
-        </div>
-        <div class="table-container">
-          <table id="pages-table">
-            <thead>
-              <tr>
-                <th>Page Path</th>
-                <th>Page Title</th>
-                <th>Views</th>
-                <th>Active Users</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td colspan="5" style="text-align:center; color: var(--text-muted);">Loading pages...</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
 
-      <!-- ====================================================
-           5. DEVICES & GEOGRAPHIC BREAKDOWN (2-COL)
-           ==================================================== -->
-      <section class="grid-2col">
-        <!-- Device Category -->
+          <!-- Sources Table -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <i class="fas fa-globe"></i> Detailed Sources &amp; Mediums
+              </div>
+              <span class="badge-tag">Top 50</span>
+            </div>
+            <div class="table-container" style="max-height: 360px; overflow-y: auto;">
+              <table id="sources-table">
+                <thead>
+                  <tr>
+                    <th>Source / Medium</th>
+                    <th>Category</th>
+                    <th>Sessions</th>
+                    <th>Users</th>
+                    <th>Eng. Rate</th>
+                    <th>Conv.</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td colspan="6" style="text-align:center; color: var(--text-muted);">Loading data...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
         <div class="card">
           <div class="card-header">
-            <div class="card-title">
-              <i class="fas fa-mobile-screen"></i> Device Category
-            </div>
-            <span class="badge-tag">Platform</span>
-          </div>
-          <div id="devices-container" style="display: flex; flex-direction: column; gap: 1rem; padding: 1rem 0;">
-            <!-- Populated dynamically -->
-          </div>
-        </div>
-
-        <!-- Geography (Countries & Cities) -->
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title">
-              <i class="fas fa-map-location-dot"></i> Geographic Distribution
-            </div>
-            <span class="badge-tag">Location</span>
+            <div class="card-title"><i class="fas fa-bullhorn"></i> UTM &amp; Marketing Campaigns</div>
+            <span class="badge-tag">sessionCampaignName</span>
           </div>
           <div class="table-container">
-            <table id="geo-table">
+            <table id="campaigns-table">
               <thead>
-                <tr>
-                  <th>Country</th>
-                  <th>City</th>
-                  <th>Visitors</th>
-                  <th>Sessions</th>
-                </tr>
+                <tr><th>Campaign Name</th><th>Sessions</th><th>Users</th><th>Pageviews</th><th>Eng. Rate</th><th>Conversions</th></tr>
               </thead>
-              <tbody>
-                <tr><td colspan="4" style="text-align:center; color: var(--text-muted);">Loading location data...</td></tr>
-              </tbody>
+              <tbody><tr><td colspan="6" style="text-align:center; color: var(--text-muted);">Loading campaign data...</td></tr></tbody>
             </table>
           </div>
         </div>
       </section>
 
       <!-- ====================================================
-           6. CONVERSION & ACTION TRACKING
+           5. TOP PERFORMING PAGES & LANDING PAGES
            ==================================================== -->
-      <section class="card" style="margin-bottom: 2rem;">
+      <section id="sec-pages" class="section-block">
+        <div class="section-heading-row">
+          <h2><i class="fas fa-newspaper"></i> Normalized Pages &amp; Landing Pages</h2>
+          <span class="badge-tag">Duplicate URLs Consolidated</span>
+        </div>
+
+        <section class="card" style="margin-bottom: 1.5rem;">
+          <div class="card-header">
+            <div class="card-title">
+              <i class="fas fa-file-lines"></i> Top-Performing Content &amp; Pages
+            </div>
+            <div class="filter-pills" style="padding: 2px;">
+              <button class="pill-btn active" onclick="filterPages('all', event)">All Pages</button>
+              <button class="pill-btn" onclick="filterPages('blog', event)">Blog Articles Only</button>
+            </div>
+          </div>
+          <div class="table-container">
+            <table id="pages-table">
+              <thead>
+                <tr>
+                  <th>Normalized Path</th>
+                  <th>Page Title</th>
+                  <th>Views</th>
+                  <th>Active Users</th>
+                  <th>Avg Eng.</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td colspan="6" style="text-align:center; color: var(--text-muted);">Loading pages...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><i class="fas fa-plane-arrival"></i> Top Landing Pages</div>
+            <span class="badge-tag">Session Entry</span>
+          </div>
+          <div class="table-container">
+            <table id="landing-pages-table">
+              <thead>
+                <tr><th>Landing Page</th><th>Sessions</th><th>Users</th><th>New Users</th><th>Eng. Rate</th><th>Avg Session</th></tr>
+              </thead>
+              <tbody><tr><td colspan="6" style="text-align:center; color: var(--text-muted);">Loading landing pages...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================
+           6. DEVICES, BROWSERS, OS & GEOGRAPHIC BREAKDOWN
+           ==================================================== -->
+      <section id="sec-devices-geo" class="section-block">
+        <div class="section-heading-row">
+          <h2><i class="fas fa-earth-asia"></i> Device, Browser, OS &amp; Geographic Intelligence</h2>
+          <span class="badge-tag">Approximate Location</span>
+        </div>
+
+        <section class="grid-2col">
+          <!-- Device Category -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <i class="fas fa-mobile-screen"></i> Device Category
+              </div>
+              <span class="badge-tag">Share by Sessions</span>
+            </div>
+            <div id="devices-container" style="display: flex; flex-direction: column; gap: 1rem; padding: 1rem 0;">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- Geography (Countries & Cities) -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <i class="fas fa-map-location-dot"></i> Geographic Distribution (Approx.)
+              </div>
+              <span class="badge-tag">Location</span>
+            </div>
+            <div class="table-container" style="max-height: 300px; overflow-y: auto;">
+              <table id="geo-table">
+                <thead>
+                  <tr>
+                    <th>Country</th>
+                    <th>City</th>
+                    <th>Visitors</th>
+                    <th>Sessions</th>
+                    <th>Eng. Rate</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td colspan="5" style="text-align:center; color: var(--text-muted);">Loading location data...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="grid-2col">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="fas fa-window-restore"></i> Browsers</div>
+              <span class="badge-tag">Top 12</span>
+            </div>
+            <div class="table-container">
+              <table id="browsers-table">
+                <thead><tr><th>Browser</th><th>Users</th><th>Sessions</th><th>Eng. Rate</th></tr></thead>
+                <tbody><tr><td colspan="4" style="text-align:center; color: var(--text-muted);">Loading...</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="fas fa-microchip"></i> Operating Systems</div>
+              <span class="badge-tag">Top 12</span>
+            </div>
+            <div class="table-container">
+              <table id="os-table">
+                <thead><tr><th>Operating System</th><th>Users</th><th>Sessions</th><th>Eng. Rate</th></tr></thead>
+                <tbody><tr><td colspan="4" style="text-align:center; color: var(--text-muted);">Loading...</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- ====================================================
+           7. CONVERSION & ACTION TRACKING
+           ==================================================== -->
+      <section id="sec-conversions" class="card section-block">
         <div class="card-header">
           <div class="card-title">
             <i class="fas fa-handshake"></i> Direct Inquiries &amp; Conversions
@@ -1051,8 +1533,17 @@
     let currentCustomStart = '';
     let currentCustomEnd = '';
     let analyticsData = null;
+    let realtimeData = null;
     let trendChartInstance = null;
     let channelChartInstance = null;
+    let hourlyChartInstance = null;
+    let realtimeChartInstance = null;
+    let realtimeTimer = null;
+    let realtimeInFlight = false;
+    let analyticsInFlight = false;
+    let analyticsAbortController = null;
+    let realtimeIntervalSec = 30;
+    let realtimeCountdown = 30;
     let currentTrendMetric = 'views';
     let currentPageFilter = 'all';
 
@@ -1084,7 +1575,10 @@
           }
 
           loadAnalytics();
+          loadRealtime();
+          startRealtimePolling();
         } else {
+          stopRealtimePolling();
           authGate.style.display = 'flex';
           dashboardApp.style.display = 'none';
         }
@@ -1094,46 +1588,346 @@
       }
     }
 
-    // ── 2. FETCH ANALYTICS DATA ──────────────────────────────
-    async function loadAnalytics() {
-      showAlert('Fetching live GA4 data from server...', 'info');
+    function updateRefreshButtonsUI() {
+      const btnAll = document.getElementById('btn-refresh-all');
+      const btnHist = document.getElementById('btn-refresh-historical');
+      const histInd = document.getElementById('hist-sync-indicator');
+      const anyBusy = analyticsInFlight || realtimeInFlight;
+      if (btnAll) {
+        btnAll.disabled = anyBusy;
+        const icon = btnAll.querySelector('i');
+        if (icon) icon.classList.toggle('fa-spin', anyBusy);
+      }
+      if (btnHist) {
+        btnHist.disabled = analyticsInFlight;
+        const icon = btnHist.querySelector('i');
+        if (icon) icon.classList.toggle('fa-spin', analyticsInFlight);
+      }
+      if (histInd) {
+        histInd.style.display = analyticsInFlight ? 'inline-flex' : 'none';
+      }
+    }
 
-      let url = `/api/analytics?period=${currentPeriod}`;
-      if (currentPeriod === 'custom' && currentCustomStart && currentCustomEnd) {
-        url += `&startDate=${currentCustomStart}&endDate=${currentCustomEnd}`;
+    function updateRealtimeCountdownUI() {
+      const cdEl = document.getElementById('rt-countdown');
+      const autoToggle = document.getElementById('rt-auto-toggle');
+      if (!cdEl) return;
+      if (realtimeInFlight) {
+        cdEl.textContent = 'Syncing...';
+        return;
+      }
+      if (autoToggle && !autoToggle.checked) {
+        cdEl.textContent = 'Auto: Paused';
+        return;
+      }
+      cdEl.textContent = `Next: ${realtimeCountdown}s`;
+    }
+
+    function setRealtimeLoading(isLoading) {
+      const indicator = document.getElementById('rt-sync-indicator');
+      const btn = document.getElementById('btn-rt-refresh');
+      const icon = btn ? btn.querySelector('i') : null;
+      if (indicator) indicator.style.display = isLoading ? 'inline-flex' : 'none';
+      if (btn) btn.disabled = isLoading;
+      if (icon) icon.classList.toggle('fa-spin', isLoading);
+      updateRealtimeCountdownUI();
+      updateRefreshButtonsUI();
+    }
+
+    function showRealtimeAlert(message) {
+      const rtAlert = document.getElementById('rt-alert');
+      const rtMsg = document.getElementById('rt-alert-msg');
+      if (!rtAlert || !rtMsg) return;
+      rtMsg.textContent = message;
+      rtAlert.style.display = 'flex';
+    }
+
+    function hideRealtimeAlert() {
+      const rtAlert = document.getElementById('rt-alert');
+      if (rtAlert) rtAlert.style.display = 'none';
+    }
+
+    function startRealtimePolling() {
+      stopRealtimePolling();
+      const autoToggle = document.getElementById('rt-auto-toggle');
+      if (autoToggle && !autoToggle.checked) {
+        updateRealtimeCountdownUI();
+        return;
+      }
+      realtimeCountdown = realtimeIntervalSec;
+      updateRealtimeCountdownUI();
+      realtimeTimer = setInterval(() => {
+        if (realtimeInFlight) return;
+        if (document.visibilityState !== 'visible') return;
+        realtimeCountdown -= 1;
+        if (realtimeCountdown <= 0) {
+          realtimeCountdown = realtimeIntervalSec;
+          loadRealtime();
+        } else {
+          updateRealtimeCountdownUI();
+        }
+      }, 1000);
+    }
+
+    function stopRealtimePolling() {
+      if (realtimeTimer) {
+        clearInterval(realtimeTimer);
+        realtimeTimer = null;
+      }
+      updateRealtimeCountdownUI();
+    }
+
+    // ── 1B. FETCH REALTIME DATA (/api/realtime) ───────────────
+    async function loadRealtime(isManual = false) {
+      if (realtimeInFlight) return;
+      realtimeInFlight = true;
+      setRealtimeLoading(true);
+      if (isManual) {
+        realtimeCountdown = realtimeIntervalSec;
       }
 
       try {
-        const res = await fetch(url);
-        const data = await res.json();
+        const res = await fetch('/api/realtime', { cache: 'no-store' });
+        let data = null;
+        try {
+          data = await res.json();
+        } catch {
+          data = null;
+        }
 
         if (!res.ok) {
           if (res.status === 401) {
-            // Expired or invalid session -> re-authenticate
+            stopRealtimePolling();
             authGate.style.display = 'flex';
             dashboardApp.style.display = 'none';
             return;
           }
-          if (res.status === 503) {
-            showAlert(data.message || data.error, 'warning');
-            renderEmptyState(data.message);
+          const errText = (data && (data.error || data.message))
+            ? (data.error || data.message)
+            : `Realtime API returned HTTP ${res.status}`;
+          throw new Error(errText);
+        }
+
+        if (!data) {
+          throw new Error('Empty response received from Realtime API.');
+        }
+
+        realtimeData = data;
+        renderRealtime(data);
+      } catch (err) {
+        console.warn('Realtime fetch failed:', err.message);
+        showRealtimeAlert(`Realtime update failed: ${err.message}`);
+      } finally {
+        realtimeInFlight = false;
+        realtimeCountdown = realtimeIntervalSec;
+        setRealtimeLoading(false);
+      }
+    }
+
+    function renderRealtime(data) {
+      if (Array.isArray(data.warnings) && data.warnings.length > 0) {
+        const reportNames = data.warnings.map(w => w.report).join(', ');
+        showRealtimeAlert(`Partial realtime data unavailable (${reportNames}). Other live metrics are shown below.`);
+      } else {
+        hideRealtimeAlert();
+      }
+
+      const s = data.summary || {};
+      const updatedEl = document.getElementById('rt-updated-at');
+      if (updatedEl) {
+        updatedEl.textContent = data.updatedAt && data.updatedAt.display
+          ? `Last updated: ${data.updatedAt.display}`
+          : 'Last updated: IST';
+      }
+
+      const metricNote = document.getElementById('rt-metric-note');
+      const metricNoteText = document.getElementById('rt-metric-note-text');
+      if (metricNote && metricNoteText) {
+        if (data.limitations && data.limitations.activityWithoutActiveUsers) {
+          metricNoteText.textContent = 'GA4 reported pageviews/events in the last 30 minutes with 0 active users. In GA4 Realtime, activeUsers counts distinct engaged users (or users triggering first_visit/user_engagement), so brief single-page hits may show activity before activeUsers updates.';
+          metricNote.style.display = 'block';
+        } else {
+          metricNote.style.display = 'none';
+        }
+      }
+
+      document.getElementById('rt-users-5m').textContent = formatNumber(s.activeUsersLast5Min || 0);
+      document.getElementById('rt-users-30m').textContent = formatNumber(s.activeUsersLast30Min || 0);
+      document.getElementById('rt-views-30m').textContent = formatNumber(s.pageviewsLast30Min || 0);
+      document.getElementById('rt-views-5m').textContent = `${formatNumber(s.pageviewsLast5Min || 0)} in last 5m`;
+      document.getElementById('rt-events-30m').textContent = formatNumber(s.eventsLast30Min || 0);
+      document.getElementById('rt-events-5m').textContent = `${formatNumber(s.eventsLast5Min || 0)} in last 5m`;
+
+      // Realtime minute timeline chart
+      const rtCtx = document.getElementById('realtimeChart');
+      if (rtCtx) {
+        if (realtimeChartInstance) realtimeChartInstance.destroy();
+        const timeline = data.timeline || [];
+        realtimeChartInstance = new Chart(rtCtx, {
+          type: 'bar',
+          data: {
+            labels: timeline.map(b => b.timeIST),
+            datasets: [{
+              label: 'Active Users',
+              data: timeline.map(b => b.activeUsers),
+              backgroundColor: 'rgba(46, 230, 166, 0.75)',
+              borderRadius: 4
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: '#A8A29E', maxTicksLimit: 8, font: { family: 'Montserrat', size: 10 } } },
+              y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#A8A29E', precision: 0, font: { family: 'Montserrat', size: 10 } } }
+            }
+          }
+        });
+      }
+
+      // Active screens
+      const pagesBody = document.querySelector('#rt-pages-table tbody');
+      const pages = data.activePages || [];
+      pagesBody.innerHTML = pages.length === 0
+        ? '<tr><td colspan="3" style="text-align:center; color: var(--text-muted);">No active screens in the last 30 minutes.</td></tr>'
+        : pages.map(p => `
+            <tr>
+              <td class="page-title-cell" title="${escapeHtml(p.screenName)}">${escapeHtml(p.screenName)}</td>
+              <td><strong>${formatNumber(p.activeUsers)}</strong></td>
+              <td>${formatNumber(p.pageviews)}</td>
+            </tr>
+          `).join('');
+
+      // Live devices
+      const devContainer = document.getElementById('rt-devices-list');
+      const devs = data.devices || [];
+      const devTotal = devs.reduce((sum, d) => sum + d.activeUsers, 0) || 1;
+      devContainer.innerHTML = devs.length === 0
+        ? '<p style="color:var(--text-muted); font-size:0.8rem; text-align:center;">No active devices in last 30m.</p>'
+        : devs.map(d => {
+            const pct = ((d.activeUsers / devTotal) * 100).toFixed(0);
+            return `
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:0.8rem; margin-bottom:4px;">
+                  <span>${escapeHtml(capitalize(d.device))}</span>
+                  <strong>${formatNumber(d.activeUsers)} (${pct}%)</strong>
+                </div>
+                <div style="width:100%; height:7px; background:rgba(255,255,255,0.06); border-radius:4px; overflow:hidden;">
+                  <div style="width:${pct}%; height:100%; background:var(--accent-color); border-radius:4px;"></div>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+      // Live geo
+      const geoBody = document.querySelector('#rt-geo-table tbody');
+      const geo = data.geo || [];
+      geoBody.innerHTML = geo.length === 0
+        ? '<tr><td colspan="2" style="text-align:center; color: var(--text-muted);">No active locations in last 30m.</td></tr>'
+        : geo.map(g => `
+            <tr>
+              <td>${escapeHtml(g.city !== '(not set)' ? `${g.city}, ${g.country}` : g.country)}</td>
+              <td><strong>${formatNumber(g.activeUsers)}</strong></td>
+            </tr>
+          `).join('');
+
+      // Live events
+      const evBody = document.querySelector('#rt-events-table tbody');
+      const events = data.events || [];
+      const totalEvCount = events.reduce((sum, ev) => sum + (ev.count || 0), 0) || 1;
+      evBody.innerHTML = events.length === 0
+        ? '<tr><td colspan="3" style="text-align:center; color: var(--text-muted);">No events in last 30m.</td></tr>'
+        : events.map(ev => {
+            const share = (((ev.count || 0) / totalEvCount) * 100).toFixed(0);
+            const keyBadge = ev.keyEvents > 0
+              ? ` <span class="badge-tag accent" style="font-size:0.65rem;">${formatNumber(ev.keyEvents)} key</span>`
+              : '';
+            return `
+              <tr>
+                <td><code style="color:var(--accent-color); font-size:0.78rem;">${escapeHtml(ev.name)}</code>${keyBadge}</td>
+                <td><strong>${formatNumber(ev.count)}</strong></td>
+                <td>${share}%</td>
+              </tr>
+            `;
+          }).join('');
+    }
+
+    // ── 2. FETCH ANALYTICS DATA ──────────────────────────────
+    async function loadAnalytics(options = {}) {
+      const { allowAbort = false } = options;
+      if (analyticsInFlight) {
+        if (!allowAbort) return;
+        if (analyticsAbortController) analyticsAbortController.abort();
+      }
+
+      const controller = new AbortController();
+      analyticsAbortController = controller;
+      analyticsInFlight = true;
+      updateRefreshButtonsUI();
+
+      // Keep existing data visible while refreshing; show subtle banner only on initial load
+      if (!analyticsData) {
+        showAlert('Fetching live GA4 data from server...', 'info', false);
+      }
+
+      let url = `/api/analytics?period=${encodeURIComponent(currentPeriod)}`;
+      if (currentPeriod === 'custom' && currentCustomStart && currentCustomEnd) {
+        url += `&startDate=${encodeURIComponent(currentCustomStart)}&endDate=${encodeURIComponent(currentCustomEnd)}`;
+      }
+
+      try {
+        const res = await fetch(url, { cache: 'no-store', signal: controller.signal });
+        let data = null;
+        try {
+          data = await res.json();
+        } catch {
+          data = null;
+        }
+
+        if (!res.ok) {
+          if (res.status === 401) {
+            stopRealtimePolling();
+            authGate.style.display = 'flex';
+            dashboardApp.style.display = 'none';
             return;
           }
-          throw new Error(data.message || data.error || 'Failed to fetch analytics');
+          const msg = (data && (data.message || data.error))
+            ? (data.message || data.error)
+            : `Analytics API returned HTTP ${res.status}`;
+          if (res.status === 503) {
+            showAlert(msg, 'warning', true);
+            if (!analyticsData) renderEmptyState(msg);
+            return;
+          }
+          throw new Error(msg);
+        }
+
+        if (!data) {
+          throw new Error('Empty response received from Analytics API.');
         }
 
         analyticsData = data;
         hideAlert();
 
         if (data.isEmpty) {
-          showAlert('Connected to GA4 successfully, but no traffic data was recorded for this date range.', 'info');
+          showAlert('Connected to GA4 successfully, but no traffic data was recorded for this date range.', 'info', false);
         }
 
         renderDashboard(data);
       } catch (err) {
+        if (err && err.name === 'AbortError') return;
         console.error('Failed to load analytics:', err);
-        showAlert(`Error: ${err.message}`, 'danger');
-        renderEmptyState(err.message);
+        showAlert(`Analytics refresh error: ${err.message}`, 'danger', true);
+        if (!analyticsData) {
+          renderEmptyState(err.message);
+        }
+      } finally {
+        if (analyticsAbortController === controller) {
+          analyticsAbortController = null;
+          analyticsInFlight = false;
+          updateRefreshButtonsUI();
+        }
       }
     }
 
@@ -1145,25 +1939,41 @@
       document.getElementById('kpi-users').textContent = formatNumber(ov.activeUsers);
       document.getElementById('kpi-sessions').textContent = formatNumber(ov.sessions);
       document.getElementById('kpi-views').textContent = formatNumber(ov.pageviews);
-      document.getElementById('kpi-engagement').textContent = `${(ov.engagementRate * 100).toFixed(1)}%`;
+      document.getElementById('kpi-engagement').textContent = `${((ov.engagementRate || 0) * 100).toFixed(1)}%`;
       document.getElementById('kpi-duration').textContent = formatDuration(ov.averageEngagementTime);
 
-      // 2. Trend Chart
+      const newU = ov.newUsers || 0;
+      const retU = ov.returningUsers || 0;
+      const newPct = (newU + retU) > 0 ? Math.round((newU / (newU + retU)) * 100) : 0;
+      document.getElementById('kpi-new-returning').textContent = `${formatNumber(newU)} / ${formatNumber(retU)}`;
+      document.getElementById('kpi-new-share').textContent = `${newPct}% new`;
+      document.getElementById('kpi-returning-sub').textContent = `${formatNumber(retU)} returning`;
+      document.getElementById('kpi-sessions-per-user').textContent = `${(ov.sessionsPerUser || 0).toFixed(2)} / user`;
+      document.getElementById('kpi-engaged-sessions').textContent = `${formatNumber(ov.engagedSessions || 0)} engaged`;
+      document.getElementById('kpi-avg-session').textContent = `Session: ${formatDuration(ov.averageSessionDuration || 0)}`;
+
+      if (data.generatedAt && data.generatedAt.display) {
+        document.getElementById('overview-meta-note').textContent = `Last updated: ${data.generatedAt.display} (${data.timezone || 'Asia/Kolkata'})`;
+      }
+
+      // 2. Trend Chart & Visitor Intelligence
       renderTrendChart(data.trends || []);
+      renderHourlyIntelligence(data.hourly || {}, data.newVsReturning || []);
 
-      // 3. Channels Doughnut
+      // 3. Channels, Source Categories, Detailed Sources & Campaigns
+      renderSourceCategories(data.sourceCategories || []);
       renderChannels(data.channels || []);
-
-      // 4. Sources Table
       renderSources(data.sources || []);
+      renderCampaigns(data.campaigns || []);
 
-      // 5. Pages Table
+      // 4. Normalized Pages & Landing Pages
       renderPages(data.pages || []);
+      renderLandingPages(data.landingPages || []);
 
-      // 6. Devices
+      // 5. Devices, Browsers, OS & Geography
       renderDevices(data.devices || []);
-
-      // 7. Geography
+      renderBrowsers(data.browsers || []);
+      renderOperatingSystems(data.operatingSystems || []);
       renderGeo(data.geo || []);
 
       // 8. Conversions
@@ -1192,28 +2002,43 @@
 
       // Update date range display
       if (data.period && data.period.label) {
-        dateRangeDisplay.innerHTML = `Date Range: <strong>${data.period.label}</strong>`;
+        const daysTxt = data.period.daysCount ? ` (${data.period.daysCount}d · IST)` : ' (IST)';
+        dateRangeDisplay.innerHTML = `Date Range: <strong>${escapeHtml(data.period.label)}</strong>${daysTxt}`;
       }
     }
 
     function renderEmptyState(reason) {
       document.getElementById('kpi-users').textContent = '0';
+      document.getElementById('kpi-new-returning').textContent = '0 / 0';
+      document.getElementById('kpi-new-share').textContent = '0% new';
+      document.getElementById('kpi-returning-sub').textContent = '0 returning';
       document.getElementById('kpi-sessions').textContent = '0';
+      document.getElementById('kpi-sessions-per-user').textContent = '0.00 / user';
       document.getElementById('kpi-views').textContent = '0';
       document.getElementById('kpi-engagement').textContent = '0.0%';
+      document.getElementById('kpi-engaged-sessions').textContent = '0 engaged';
       document.getElementById('kpi-duration').textContent = '0s';
+      document.getElementById('kpi-avg-session').textContent = 'Session: 0s';
 
       renderTrendChart([]);
+      renderHourlyIntelligence({}, []);
+      renderSourceCategories([]);
       renderChannels([]);
       renderSources([]);
+      renderCampaigns([]);
       renderPages([]);
+      renderLandingPages([]);
       renderDevices([]);
+      renderBrowsers([]);
+      renderOperatingSystems([]);
       renderGeo([]);
 
-      document.getElementById('conv-whatsapp').textContent = '0';
-      document.getElementById('conv-email').textContent = '0';
-      document.getElementById('conv-phone').textContent = '0';
-      document.getElementById('conv-forms').textContent = '0';
+      ['whatsapp', 'email', 'phone', 'forms'].forEach(key => {
+        const cEl = document.getElementById(`conv-${key}`);
+        const sEl = document.getElementById(`status-${key}`);
+        if (cEl) cEl.textContent = '0';
+        if (sEl) sEl.innerHTML = '';
+      });
     }
 
     // ── 4. CHART RENDERING (Chart.js) ────────────────────────
@@ -1383,19 +2208,184 @@
       `).join('');
     }
 
+    // ── 4B. VISITOR INTELLIGENCE (HOURLY, NEW/RETURNING, DAYS) ──
+    function renderHourlyIntelligence(hourly, newVsReturning) {
+      const peakHourPill = document.getElementById('peak-hour-pill');
+      const peakDayPill = document.getElementById('peak-day-pill');
+      const latestPill = document.getElementById('latest-activity-pill');
+      const peakSummary = document.getElementById('intel-peak-summary');
+
+      const peakHour = hourly && hourly.peakHour;
+      const peakWeekday = hourly && hourly.peakWeekday;
+      const latest = hourly && hourly.latestRecordedActivity;
+
+      if (peakHourPill) {
+        peakHourPill.textContent = peakHour ? `Peak: ${peakHour.label} IST (${peakHour.sessions} sess.)` : 'Peak: —';
+      }
+      if (peakDayPill) {
+        peakDayPill.textContent = peakWeekday ? `Busiest: ${peakWeekday.day}` : 'Busiest: —';
+      }
+      if (latestPill) {
+        latestPill.textContent = latest ? `Latest: ${latest.date} · ${latest.hourWindowIST}` : 'Latest: —';
+      }
+      if (peakSummary) {
+        const parts = [];
+        if (peakHour) parts.push(`Peak Hour: ${peakHour.label} IST`);
+        if (peakWeekday) parts.push(`Busiest Day: ${peakWeekday.day}`);
+        if (hourly && hourly.busiestDate) parts.push(`Top Date: ${hourly.busiestDate.date.replace(/(\d{4})(\d{2})(\d{2})/, '$1-$2-$3')}`);
+        peakSummary.textContent = parts.length ? parts.join(' | ') : 'No hourly activity recorded';
+      }
+
+      // Hourly chart
+      const hCtx = document.getElementById('hourlyChart');
+      if (hCtx) {
+        if (hourlyChartInstance) hourlyChartInstance.destroy();
+        const dist = (hourly && hourly.distribution) || [];
+        hourlyChartInstance = new Chart(hCtx, {
+          type: 'bar',
+          data: {
+            labels: dist.map(d => d.label),
+            datasets: [{
+              label: 'Sessions (IST)',
+              data: dist.map(d => d.sessions),
+              backgroundColor: 'rgba(46, 230, 166, 0.7)',
+              borderRadius: 4
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: '#0E1614',
+                titleColor: '#FFF',
+                bodyColor: '#2EE6A6',
+                borderColor: 'rgba(46, 230, 166, 0.25)',
+                borderWidth: 1
+              }
+            },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: '#A8A29E', maxTicksLimit: 12, font: { family: 'Montserrat', size: 10 } } },
+              y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#A8A29E', precision: 0, font: { family: 'Montserrat', size: 10 } } }
+            }
+          }
+        });
+      }
+
+      // New vs Returning table
+      const nvrBody = document.querySelector('#new-returning-table tbody');
+      if (nvrBody) {
+        nvrBody.innerHTML = (!newVsReturning || newVsReturning.length === 0)
+          ? '<tr><td colspan="5" style="text-align:center; color: var(--text-muted);">No new vs returning data recorded.</td></tr>'
+          : newVsReturning.map(r => `
+              <tr>
+                <td><strong>${escapeHtml(capitalize(r.segment))}</strong></td>
+                <td>${formatNumber(r.users)}</td>
+                <td>${formatNumber(r.sessions)}</td>
+                <td>${((r.engagementRate || 0) * 100).toFixed(1)}%</td>
+                <td>${formatDuration(r.avgSessionDuration || 0)}</td>
+              </tr>
+            `).join('');
+      }
+
+      // Busiest days bars
+      const daysContainer = document.getElementById('busiest-days-bars');
+      if (daysContainer) {
+        const days = (hourly && hourly.busiestDays) || [];
+        const maxSess = Math.max(...days.map(d => d.sessions), 1);
+        daysContainer.innerHTML = days.length === 0
+          ? ''
+          : `<div style="font-size:0.75rem; color:var(--text-secondary); font-weight:600; margin-bottom:2px;">Sessions by Weekday (IST)</div>` +
+            days.map(d => {
+              const pct = ((d.sessions / maxSess) * 100).toFixed(0);
+              return `
+                <div style="display:flex; align-items:center; gap:8px; font-size:0.76rem;">
+                  <span style="width:78px; color:var(--text-secondary);">${escapeHtml(d.day.slice(0, 3))}</span>
+                  <div style="flex:1; height:6px; background:rgba(255,255,255,0.06); border-radius:4px; overflow:hidden;">
+                    <div style="width:${pct}%; height:100%; background:var(--accent-color); border-radius:4px;"></div>
+                  </div>
+                  <span style="width:45px; text-align:right; color:#FFF;">${formatNumber(d.sessions)}</span>
+                </div>
+              `;
+            }).join('');
+      }
+
+      // Recent recorded activity windows
+      const winBody = document.querySelector('#activity-windows-table tbody');
+      if (winBody) {
+        const windows = (hourly && hourly.recentActivityWindows) || [];
+        winBody.innerHTML = windows.length === 0
+          ? '<tr><td colspan="5" style="text-align:center; color: var(--text-muted);">No hourly activity recorded in this window.</td></tr>'
+          : windows.map(w => `
+              <tr>
+                <td>${escapeHtml(w.date)}</td>
+                <td><code style="color:var(--accent-color); font-size:0.78rem;">${escapeHtml(w.hourWindowIST)}</code></td>
+                <td><strong>${formatNumber(w.users)}</strong></td>
+                <td>${formatNumber(w.sessions)}</td>
+                <td>${formatNumber(w.views)}</td>
+              </tr>
+            `).join('');
+      }
+    }
+
     // ── 5. TABLES RENDERING ──────────────────────────────────
+    function renderSourceCategories(categories) {
+      const tbody = document.querySelector('#source-categories-table tbody');
+      if (!tbody) return;
+      if (!categories || categories.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color: var(--text-muted);">No categorized source data recorded.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = categories.map(c => `
+        <tr>
+          <td><span class="badge-tag accent">${escapeHtml(c.category)}</span></td>
+          <td>${formatNumber(c.users)}</td>
+          <td><strong>${formatNumber(c.sessions)}</strong></td>
+          <td>${formatNumber(c.pageviews)}</td>
+          <td>${((c.engagementRate || 0) * 100).toFixed(1)}%</td>
+          <td>${formatNumber(c.conversions || 0)}</td>
+          <td>${((c.conversionRate || 0) * 100).toFixed(1)}%</td>
+        </tr>
+      `).join('');
+    }
+
     function renderSources(sources) {
       const tbody = document.querySelector('#sources-table tbody');
       if (!sources || sources.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; color: var(--text-muted);">No source records found for this period.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color: var(--text-muted);">No source records found for this period.</td></tr>';
         return;
       }
 
       tbody.innerHTML = sources.map(s => `
         <tr>
           <td><strong>${escapeHtml(s.sourceMedium)}</strong></td>
+          <td><span class="badge-tag">${escapeHtml(s.category || 'Other')}</span></td>
           <td>${formatNumber(s.sessions)}</td>
           <td>${formatNumber(s.users)}</td>
+          <td>${((s.engagementRate || 0) * 100).toFixed(1)}%</td>
+          <td>${formatNumber(s.conversions || 0)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderCampaigns(campaigns) {
+      const tbody = document.querySelector('#campaigns-table tbody');
+      if (!tbody) return;
+      if (!campaigns || campaigns.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color: var(--text-muted);">No UTM campaign traffic recorded in this date range.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = campaigns.map(c => `
+        <tr>
+          <td><strong>${escapeHtml(c.campaign)}</strong></td>
+          <td>${formatNumber(c.sessions)}</td>
+          <td>${formatNumber(c.users)}</td>
+          <td>${formatNumber(c.pageviews)}</td>
+          <td>${((c.engagementRate || 0) * 100).toFixed(1)}%</td>
+          <td>${formatNumber(c.conversions || 0)}</td>
         </tr>
       `).join('');
     }
@@ -1403,31 +2393,58 @@
     function renderPages(pages) {
       const tbody = document.querySelector('#pages-table tbody');
       if (!pages || pages.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color: var(--text-muted);">No pages viewed in this date range.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color: var(--text-muted);">No pages viewed in this date range.</td></tr>';
         return;
       }
 
       let filtered = pages;
       if (currentPageFilter === 'blog') {
-        filtered = pages.filter(p => p.path.includes('/blog/'));
+        filtered = pages.filter(p => /^\/blog\/[^/]+\/?$/.test(p.path));
       }
 
       if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color: var(--text-muted);">No blog post views recorded in this period.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color: var(--text-muted);">No blog article views recorded in this period.</td></tr>';
         return;
       }
 
-      tbody.innerHTML = filtered.map(p => `
+      tbody.innerHTML = filtered.map(p => {
+        const variantTip = (p.variants || []).map(v => `${v.rawPath} (${v.views})`).join('\n');
+        const variantBadge = p.variantCount > 1
+          ? `<span class="variant-pill" title="Consolidated ${p.variantCount} historical variants:\n${escapeHtml(variantTip)}">+${p.variantCount} merged</span>`
+          : '';
+        return `
+          <tr>
+            <td><code style="color:var(--accent-color); font-size:0.8rem;">${escapeHtml(p.path)}</code>${variantBadge}</td>
+            <td class="page-title-cell" title="${escapeHtml(p.title)}">${escapeHtml(p.title)}</td>
+            <td><strong>${formatNumber(p.views)}</strong></td>
+            <td>${formatNumber(p.users)}</td>
+            <td>${formatDuration(p.avgEngagementSeconds || 0)}</td>
+            <td>
+              <a href="${escapeHtml(p.path)}" target="_blank" class="btn btn-outline" style="padding: 3px 8px; font-size: 0.72rem;">
+                <i class="fas fa-arrow-up-right-from-square"></i> View
+              </a>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderLandingPages(landingPages) {
+      const tbody = document.querySelector('#landing-pages-table tbody');
+      if (!tbody) return;
+      if (!landingPages || landingPages.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color: var(--text-muted);">No landing page data recorded.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = landingPages.map(lp => `
         <tr>
-          <td><code style="color:var(--accent-color); font-size:0.8rem;">${escapeHtml(p.path)}</code></td>
-          <td class="page-title-cell" title="${escapeHtml(p.title)}">${escapeHtml(p.title)}</td>
-          <td><strong>${formatNumber(p.views)}</strong></td>
-          <td>${formatNumber(p.users)}</td>
-          <td>
-            <a href="${escapeHtml(p.path)}" target="_blank" class="btn btn-outline" style="padding: 3px 8px; font-size: 0.72rem;">
-              <i class="fas fa-arrow-up-right-from-square"></i> View
-            </a>
-          </td>
+          <td><code style="color:var(--accent-color); font-size:0.8rem;" title="Raw: ${escapeHtml(lp.rawPath)}">${escapeHtml(lp.path)}</code></td>
+          <td><strong>${formatNumber(lp.sessions)}</strong></td>
+          <td>${formatNumber(lp.users)}</td>
+          <td>${formatNumber(lp.newUsers)}</td>
+          <td>${((lp.engagementRate || 0) * 100).toFixed(1)}%</td>
+          <td>${formatDuration(lp.avgSessionDuration || 0)}</td>
         </tr>
       `).join('');
     }
@@ -1453,7 +2470,7 @@
         return;
       }
 
-      const totalUsers = devices.reduce((sum, d) => sum + d.users, 0) || 1;
+      const totalSessions = devices.reduce((sum, d) => sum + (d.sessions || 0), 0) || 1;
 
       const icons = {
         mobile: 'fa-mobile-screen',
@@ -1462,13 +2479,13 @@
       };
 
       container.innerHTML = devices.map(d => {
-        const pct = ((d.users / totalUsers) * 100).toFixed(1);
+        const pct = (((d.sessions || 0) / totalSessions) * 100).toFixed(1);
         const icon = icons[d.device.toLowerCase()] || 'fa-laptop';
         return `
           <div>
             <div style="display:flex; justify-content:space-between; font-size:0.82rem; margin-bottom:5px;">
-              <span><i class="fas ${icon}" style="color:var(--accent-color); margin-right:6px;"></i> ${capitalize(d.device)}</span>
-              <strong>${d.users} visitors (${pct}%)</strong>
+              <span><i class="fas ${icon}" style="color:var(--accent-color); margin-right:6px;"></i> ${escapeHtml(capitalize(d.device))}</span>
+              <strong>${formatNumber(d.sessions)} sessions / ${formatNumber(d.users)} users (${pct}%)</strong>
             </div>
             <div style="width:100%; height:8px; background:rgba(255,255,255,0.06); border-radius:4px; overflow:hidden;">
               <div style="width:${pct}%; height:100%; background:var(--accent-color); border-radius:4px;"></div>
@@ -1478,10 +2495,46 @@
       }).join('');
     }
 
+    function renderBrowsers(browsers) {
+      const tbody = document.querySelector('#browsers-table tbody');
+      if (!tbody) return;
+      if (!browsers || browsers.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color: var(--text-muted);">No browser data recorded.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = browsers.map(b => `
+        <tr>
+          <td><strong>${escapeHtml(b.browser)}</strong></td>
+          <td>${formatNumber(b.users)}</td>
+          <td>${formatNumber(b.sessions)}</td>
+          <td>${((b.engagementRate || 0) * 100).toFixed(1)}%</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderOperatingSystems(systems) {
+      const tbody = document.querySelector('#os-table tbody');
+      if (!tbody) return;
+      if (!systems || systems.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color: var(--text-muted);">No OS data recorded.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = systems.map(o => `
+        <tr>
+          <td><strong>${escapeHtml(o.os)}</strong></td>
+          <td>${formatNumber(o.users)}</td>
+          <td>${formatNumber(o.sessions)}</td>
+          <td>${((o.engagementRate || 0) * 100).toFixed(1)}%</td>
+        </tr>
+      `).join('');
+    }
+
     function renderGeo(geo) {
       const tbody = document.querySelector('#geo-table tbody');
       if (!geo || geo.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color: var(--text-muted);">No geographic data recorded.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color: var(--text-muted);">No geographic data recorded.</td></tr>';
         return;
       }
 
@@ -1491,6 +2544,7 @@
           <td>${escapeHtml(g.city)}</td>
           <td><strong>${formatNumber(g.users)}</strong></td>
           <td>${formatNumber(g.sessions)}</td>
+          <td>${((g.engagementRate || 0) * 100).toFixed(1)}%</td>
         </tr>
       `).join('');
     }
@@ -1796,10 +2850,18 @@ Strategy + Measurement = Sustainable ROI.
           const customBox = document.getElementById('custom-date-controls');
           if (period === 'custom') {
             customBox.classList.add('show');
+            const startInput = document.getElementById('custom-start-date');
+            const endInput = document.getElementById('custom-end-date');
+            const todayIST = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+            if (endInput && !endInput.value) endInput.value = todayIST;
+            if (startInput && !startInput.value) {
+              const d = new Date(Date.now() - 6 * 86400000);
+              startInput.value = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(d);
+            }
           } else {
             customBox.classList.remove('show');
             currentPeriod = period;
-            loadAnalytics();
+            loadAnalytics({ allowAbort: true });
           }
         });
       });
@@ -1808,26 +2870,97 @@ Strategy + Measurement = Sustainable ROI.
       document.getElementById('btn-apply-custom').addEventListener('click', () => {
         const start = document.getElementById('custom-start-date').value;
         const end = document.getElementById('custom-end-date').value;
+        const todayIST = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
 
         if (!start || !end) {
-          alert('Please choose both start and end dates.');
+          showAlert('Please choose both start and end dates.', 'warning');
+          return;
+        }
+        if (start > end) {
+          showAlert('Start date cannot be later than end date.', 'warning');
+          return;
+        }
+        if (end > todayIST) {
+          showAlert(`End date cannot be in the future (latest allowed: ${todayIST} IST).`, 'warning');
           return;
         }
 
         currentPeriod = 'custom';
         currentCustomStart = start;
         currentCustomEnd = end;
-        loadAnalytics();
+        loadAnalytics({ allowAbort: true });
       });
 
-      // Refresh button
-      document.getElementById('btn-refresh').addEventListener('click', () => {
-        const icon = document.querySelector('#btn-refresh i');
-        icon.classList.add('fa-spin');
-        loadAnalytics().finally(() => {
-          setTimeout(() => icon.classList.remove('fa-spin'), 600);
+      // Global Refresh All button (historical + realtime independently)
+      const btnRefreshAll = document.getElementById('btn-refresh-all');
+      if (btnRefreshAll) {
+        btnRefreshAll.addEventListener('click', () => {
+          loadAnalytics();
+          loadRealtime(true);
         });
-      });
+      }
+
+      // Independent Historical Analytics Refresh button
+      const btnRefreshHist = document.getElementById('btn-refresh-historical');
+      if (btnRefreshHist) {
+        btnRefreshHist.addEventListener('click', () => {
+          loadAnalytics();
+        });
+      }
+
+      // Alert Banner Retry button (retries historical analytics)
+      const btnAlertRetry = document.getElementById('btn-alert-retry');
+      if (btnAlertRetry) {
+        btnAlertRetry.addEventListener('click', () => {
+          loadAnalytics();
+        });
+      }
+
+      // Manual Realtime refresh, Retry button, interval selector & auto toggle
+      const btnRtRefresh = document.getElementById('btn-rt-refresh');
+      if (btnRtRefresh) {
+        btnRtRefresh.addEventListener('click', () => {
+          loadRealtime(true);
+        });
+      }
+      const btnRtRetry = document.getElementById('btn-rt-retry');
+      if (btnRtRetry) {
+        btnRtRetry.addEventListener('click', () => {
+          loadRealtime(true);
+        });
+      }
+      const rtIntervalSelect = document.getElementById('rt-interval-select');
+      if (rtIntervalSelect) {
+        const savedInterval = parseInt(localStorage.getItem('rt_interval_sec') || '30', 10);
+        if ([15, 30, 60, 120].includes(savedInterval)) {
+          realtimeIntervalSec = savedInterval;
+          realtimeCountdown = savedInterval;
+          rtIntervalSelect.value = String(savedInterval);
+        }
+        rtIntervalSelect.addEventListener('change', () => {
+          const val = parseInt(rtIntervalSelect.value, 10);
+          if ([15, 30, 60, 120].includes(val)) {
+            realtimeIntervalSec = val;
+            localStorage.setItem('rt_interval_sec', String(val));
+            if (rtAutoToggle && rtAutoToggle.checked) {
+              startRealtimePolling();
+            } else {
+              updateRealtimeCountdownUI();
+            }
+          }
+        });
+      }
+      const rtAutoToggle = document.getElementById('rt-auto-toggle');
+      if (rtAutoToggle) {
+        rtAutoToggle.addEventListener('change', () => {
+          if (rtAutoToggle.checked) {
+            loadRealtime(true);
+            startRealtimePolling();
+          } else {
+            stopRealtimePolling();
+          }
+        });
+      }
 
       // Export menu toggle
       document.getElementById('btn-export-menu').addEventListener('click', (e) => {
@@ -1843,9 +2976,18 @@ Strategy + Measurement = Sustainable ROI.
       document.getElementById('btn-linkedin-modal').addEventListener('click', openLinkedInModal);
     });
 
-    function showAlert(msg, type) {
+    function showAlert(msg, type, showRetry = false) {
+      const msgEl = document.getElementById('alert-banner-msg');
+      const retryBtn = document.getElementById('btn-alert-retry');
       alertBanner.style.display = 'flex';
-      alertBanner.textContent = msg;
+      if (msgEl) {
+        msgEl.textContent = msg;
+      } else {
+        alertBanner.textContent = msg;
+      }
+      if (retryBtn) {
+        retryBtn.style.display = showRetry ? 'inline-flex' : 'none';
+      }
 
       if (type === 'warning') {
         alertBanner.style.background = 'rgba(255, 184, 0, 0.12)';
