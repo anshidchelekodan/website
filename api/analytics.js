@@ -784,24 +784,40 @@ module.exports = async function handler(req, res) {
       users: parseInt(row.metricValues[1]?.value || '0', 10)
     }));
 
-    const findEventData = (...aliases) => {
-      let count = 0;
-      let configured = false;
+    const findEventData = (exactName, ...fallbackAliases) => {
+      const exactLower = exactName.toLowerCase();
+      let exactCount = 0;
+      let hasExact = false;
+
       for (const ev of rawEvents) {
         const lower = (ev.name || '').toLowerCase();
-        if (aliases.some(alias => lower.includes(alias.toLowerCase()))) {
-          count += ev.count;
-          configured = true;
+        if (lower === exactLower) {
+          exactCount += ev.count;
+          hasExact = true;
         }
       }
-      return { count, configured };
+
+      if (hasExact) {
+        return { count: exactCount, configured: true, exactMatch: true, eventName: exactName };
+      }
+
+      let fallbackCount = 0;
+      let hasFallback = false;
+      for (const ev of rawEvents) {
+        const lower = (ev.name || '').toLowerCase();
+        if (fallbackAliases.some(alias => lower === alias.toLowerCase() || lower.includes(alias.toLowerCase()))) {
+          fallbackCount += ev.count;
+          hasFallback = true;
+        }
+      }
+      return { count: fallbackCount, configured: hasFallback, exactMatch: false, eventName: exactName };
     };
 
     const conversions = {
-      whatsapp: findEventData('whatsapp', 'wa_click'),
-      email: findEventData('email', 'mail'),
-      phone: findEventData('phone', 'tel', 'call'),
-      formSubmissions: findEventData('form_submit', 'contact_submit', 'generate_lead', 'lead'),
+      whatsapp: findEventData('whatsapp_click', 'wa_click', 'whatsapp'),
+      email: findEventData('email_click', 'mailto_click', 'email_inquiry'),
+      phone: findEventData('phone_click', 'tel_click', 'call_click'),
+      formSubmissions: findEventData('form_submit_success', 'form_submit', 'contact_submit', 'generate_lead'),
       allEvents: rawEvents
     };
 

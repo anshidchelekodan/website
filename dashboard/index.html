@@ -482,6 +482,80 @@
       color: var(--text-secondary);
     }
 
+    .conv-sub {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      min-height: 1em;
+    }
+
+    .events-diag-box {
+      margin-top: 1.25rem;
+      padding: 0.9rem 1rem;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: var(--radius-sm);
+    }
+
+    .events-diag-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.65rem;
+    }
+
+    .events-diag-title {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: 0.02em;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .events-diag-groups {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .events-diag-group-label {
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+    }
+
+    .events-diag-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .event-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text-secondary);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .event-chip.target {
+      background: rgba(98, 255, 176, 0.12);
+      border-color: rgba(98, 255, 176, 0.35);
+      color: var(--accent-color);
+      font-weight: 600;
+    }
+
     /* Modal / Popups */
     .modal-overlay {
       display: none;
@@ -1446,7 +1520,7 @@
           <div class="card-title">
             <i class="fas fa-handshake"></i> Direct Inquiries &amp; Conversions
           </div>
-          <span class="badge-tag accent">GTM Events</span>
+          <span class="badge-tag accent" id="conv-source-badge">GA4 Historical + Live Fallback</span>
         </div>
 
         <div class="conversion-grid">
@@ -1454,6 +1528,7 @@
             <i class="fab fa-whatsapp conv-icon" style="color: #25D366;"></i>
             <div class="conv-count" id="conv-whatsapp">0</div>
             <div class="conv-meta">WhatsApp Inquiries</div>
+            <div class="conv-sub" id="sub-whatsapp"></div>
             <div id="status-whatsapp"></div>
           </div>
 
@@ -1461,6 +1536,7 @@
             <i class="fas fa-envelope conv-icon" style="color: #EA4335;"></i>
             <div class="conv-count" id="conv-email">0</div>
             <div class="conv-meta">Direct Email Inquiries</div>
+            <div class="conv-sub" id="sub-email"></div>
             <div id="status-email"></div>
           </div>
 
@@ -1468,6 +1544,7 @@
             <i class="fas fa-phone-volume conv-icon" style="color: #34B7F1;"></i>
             <div class="conv-count" id="conv-phone">0</div>
             <div class="conv-meta">Phone Call Clicks</div>
+            <div class="conv-sub" id="sub-phone"></div>
             <div id="status-phone"></div>
           </div>
 
@@ -1475,13 +1552,39 @@
             <i class="fas fa-paper-plane conv-icon" style="color: var(--accent-color);"></i>
             <div class="conv-count" id="conv-forms">0</div>
             <div class="conv-meta">Contact Form Submissions</div>
+            <div class="conv-sub" id="sub-forms"></div>
             <div id="status-forms"></div>
           </div>
         </div>
 
+        <!-- Compact GA4 Events Diagnostic -->
+        <div class="events-diag-box" id="ga4-events-diag">
+          <div class="events-diag-header">
+            <div class="events-diag-title">
+              <i class="fas fa-wave-square" style="color: var(--accent-color);"></i>
+              GA4 Events Detected
+            </div>
+            <span class="badge-tag" id="ga4-events-diag-summary" style="font-size: 0.65rem;">Checking GA4 events...</span>
+          </div>
+          <div class="events-diag-groups">
+            <div>
+              <div class="events-diag-group-label" id="diag-hist-label">Historical (Selected Range)</div>
+              <div class="events-diag-chips" id="diag-hist-events">
+                <span class="event-chip">Waiting for /api/analytics...</span>
+              </div>
+            </div>
+            <div>
+              <div class="events-diag-group-label">Realtime (Last 30 Minutes)</div>
+              <div class="events-diag-chips" id="diag-rt-events">
+                <span class="event-chip">Waiting for /api/realtime...</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- Conversion Notes -->
-        <div style="margin-top: 1.5rem; font-size: 0.78rem; color: var(--text-muted);">
-          <i class="fas fa-circle-info"></i> Note: Conversion metrics are tracked via GTM click listener and form submission events. If an event has not been triggered in the selected date range, a true zero is reported.
+        <div style="margin-top: 1rem; font-size: 0.78rem; color: var(--text-muted);">
+          <i class="fas fa-circle-info"></i> Note: Tracks exact GA4 events (<code>whatsapp_click</code>, <code>email_click</code>, <code>phone_click</code>, <code>form_submit_success</code>). Historical counts use GA4 <code>runReport</code> for the selected date range; Realtime (last 30m) appears as a live fallback while GA4 processes new events (24–48h latency) and is never added onto historical totals.
         </div>
       </section>
 
@@ -1851,6 +1954,9 @@
               </tr>
             `;
           }).join('');
+
+      // Update conversion cards & diagnostic with live 30m fallback
+      renderConversions();
     }
 
     // ── 2. FETCH ANALYTICS DATA ──────────────────────────────
@@ -1976,34 +2082,156 @@
       renderOperatingSystems(data.operatingSystems || []);
       renderGeo(data.geo || []);
 
-      // 8. Conversions
-      const conv = data.conversions || {};
-      const setConvUI = (countId, statusId, convObj) => {
-        const countEl = document.getElementById(countId);
-        const statusEl = document.getElementById(statusId);
-        if (!countEl) return;
-        const count = (convObj && typeof convObj === 'object') ? (convObj.count || 0) : (convObj || 0);
-        const isConfigured = Boolean(convObj && typeof convObj === 'object' && convObj.configured);
-
-        countEl.textContent = formatNumber(count);
-        if (statusEl) {
-          if (isConfigured) {
-            statusEl.innerHTML = '<span class="badge-tag accent" style="font-size:0.65rem;">● GA4 Verified</span>';
-          } else {
-            statusEl.innerHTML = '<span class="badge-tag" style="font-size:0.65rem;" title="No custom event with this name found in GA4">GTM Event Pending</span>';
-          }
-        }
-      };
-
-      setConvUI('conv-whatsapp', 'status-whatsapp', conv.whatsapp);
-      setConvUI('conv-email', 'status-email', conv.email);
-      setConvUI('conv-phone', 'status-phone', conv.phone);
-      setConvUI('conv-forms', 'status-forms', conv.formSubmissions);
+      // 8. Conversions (Historical + Live Fallback, never double-counted)
+      renderConversions();
 
       // Update date range display
       if (data.period && data.period.label) {
         const daysTxt = data.period.daysCount ? ` (${data.period.daysCount}d · IST)` : ' (IST)';
         dateRangeDisplay.innerHTML = `Date Range: <strong>${escapeHtml(data.period.label)}</strong>${daysTxt}`;
+      }
+    }
+
+    const TARGET_CONVERSION_EVENTS = [
+      { key: 'whatsapp', convField: 'whatsapp', eventName: 'whatsapp_click', countId: 'conv-whatsapp', subId: 'sub-whatsapp', statusId: 'status-whatsapp' },
+      { key: 'email', convField: 'email', eventName: 'email_click', countId: 'conv-email', subId: 'sub-email', statusId: 'status-email' },
+      { key: 'phone', convField: 'phone', eventName: 'phone_click', countId: 'conv-phone', subId: 'sub-phone', statusId: 'status-phone' },
+      { key: 'forms', convField: 'formSubmissions', eventName: 'form_submit_success', countId: 'conv-forms', subId: 'sub-forms', statusId: 'status-forms' }
+    ];
+
+    function getRealtimeEventCount(eventName) {
+      const rtEvents = (realtimeData && Array.isArray(realtimeData.events)) ? realtimeData.events : [];
+      const targetLower = eventName.toLowerCase();
+      let total = 0;
+      for (const ev of rtEvents) {
+        if ((ev.name || '').toLowerCase() === targetLower) {
+          total += (ev.count || 0);
+        }
+      }
+      return total;
+    }
+
+    function renderConversions() {
+      const hasHistoricalPayload = Boolean(analyticsData && analyticsData.conversions);
+      const hasRealtimePayload = Boolean(realtimeData && Array.isArray(realtimeData.events));
+      const conv = hasHistoricalPayload ? analyticsData.conversions : {};
+      const periodLabel = (analyticsData && analyticsData.period && analyticsData.period.label)
+        ? analyticsData.period.label
+        : 'Selected Range';
+
+      const histAllEvents = Array.isArray(conv.allEvents) ? conv.allEvents : [];
+      const rtEvents = hasRealtimePayload ? realtimeData.events : [];
+      const anyGA4Activity = histAllEvents.length > 0 || rtEvents.length > 0;
+
+      let usingLiveFallback = false;
+
+      TARGET_CONVERSION_EVENTS.forEach(item => {
+        const countEl = document.getElementById(item.countId);
+        const subEl = document.getElementById(item.subId);
+        const statusEl = document.getElementById(item.statusId);
+        if (!countEl) return;
+
+        const convObj = conv[item.convField];
+        const histCount = (convObj && typeof convObj === 'object') ? (convObj.count || 0) : (convObj || 0);
+        const histConfigured = Boolean(convObj && typeof convObj === 'object' && convObj.configured);
+        const liveCount = getRealtimeEventCount(item.eventName);
+
+        if (histCount > 0) {
+          countEl.textContent = formatNumber(histCount);
+          if (subEl) {
+            subEl.textContent = liveCount > 0
+              ? `${periodLabel} · Live (30m): ${formatNumber(liveCount)}`
+              : `Historical (${periodLabel})`;
+          }
+          if (statusEl) {
+            statusEl.innerHTML = `<span class="badge-tag accent" style="font-size:0.65rem;" title="Verified in GA4 standard report for ${escapeHtml(item.eventName)}">● GA4 Verified</span>`;
+          }
+        } else if (liveCount > 0) {
+          usingLiveFallback = true;
+          countEl.textContent = formatNumber(liveCount);
+          if (subEl) {
+            subEl.textContent = `Live (30m) · Historical: 0`;
+          }
+          if (statusEl) {
+            statusEl.innerHTML = `<span class="badge-tag accent" style="font-size:0.65rem;" title="Detected in GA4 Realtime (last 30m); standard report updates in 24–48h">● Live (30m Fallback)</span>`;
+          }
+        } else {
+          countEl.textContent = '0';
+          if (subEl) {
+            subEl.textContent = hasHistoricalPayload ? `Historical (${periodLabel}): 0 · Live (30m): 0` : 'Checking GA4...';
+          }
+          if (statusEl) {
+            if (!hasHistoricalPayload && !hasRealtimePayload) {
+              statusEl.innerHTML = '<span class="badge-tag" style="font-size:0.65rem;">Checking GA4...</span>';
+            } else if (histConfigured) {
+              statusEl.innerHTML = `<span class="badge-tag accent" style="font-size:0.65rem;">● GA4 Configured (0)</span>`;
+            } else if (anyGA4Activity) {
+              statusEl.innerHTML = `<span class="badge-tag" style="font-size:0.65rem;" title="GA4 is active, but ${escapeHtml(item.eventName)} has 0 recorded events in this range or last 30m (new events take 24–48h in historical reports)">0 in Range · GA4 Active</span>`;
+            } else {
+              statusEl.innerHTML = `<span class="badge-tag" style="font-size:0.65rem;" title="No GA4 events received yet for ${escapeHtml(item.eventName)}">No Events Yet</span>`;
+            }
+          }
+        }
+      });
+
+      const sourceBadge = document.getElementById('conv-source-badge');
+      if (sourceBadge) {
+        sourceBadge.textContent = usingLiveFallback
+          ? 'Live (30m) Fallback Active'
+          : (hasHistoricalPayload ? `GA4 · ${periodLabel}` : 'GA4 Historical + Live');
+      }
+
+      renderEventsDiagnostic(histAllEvents, rtEvents, hasHistoricalPayload, hasRealtimePayload, periodLabel);
+    }
+
+    function renderEventsDiagnostic(histEvents, rtEvents, hasHist, hasRt, periodLabel) {
+      const targetSet = new Set(TARGET_CONVERSION_EVENTS.map(t => t.eventName.toLowerCase()));
+      const histLabelEl = document.getElementById('diag-hist-label');
+      const histContainer = document.getElementById('diag-hist-events');
+      const rtContainer = document.getElementById('diag-rt-events');
+      const summaryEl = document.getElementById('ga4-events-diag-summary');
+
+      if (histLabelEl) {
+        histLabelEl.textContent = `Historical (${periodLabel})`;
+      }
+
+      const renderChipList = (list, emptyMsg) => {
+        if (!list || list.length === 0) {
+          return `<span class="event-chip">${escapeHtml(emptyMsg)}</span>`;
+        }
+        return list.slice(0, 18).map(ev => {
+          const name = ev.name || '(not set)';
+          const isTarget = targetSet.has(name.toLowerCase());
+          return `<span class="event-chip${isTarget ? ' target' : ''}" title="${isTarget ? 'Target conversion event' : 'GA4 event'}">${escapeHtml(name)} <strong>(${formatNumber(ev.count || 0)})</strong></span>`;
+        }).join('');
+      };
+
+      if (histContainer) {
+        histContainer.innerHTML = hasHist
+          ? renderChipList(histEvents, 'No historical events in selected range')
+          : '<span class="event-chip">Waiting for /api/analytics...</span>';
+      }
+
+      if (rtContainer) {
+        rtContainer.innerHTML = hasRt
+          ? renderChipList(rtEvents, 'No events in last 30 minutes')
+          : '<span class="event-chip">Waiting for /api/realtime...</span>';
+      }
+
+      if (summaryEl) {
+        const detectedTargets = new Set();
+        histEvents.forEach(e => {
+          if (targetSet.has((e.name || '').toLowerCase()) && (e.count || 0) > 0) {
+            detectedTargets.add(e.name.toLowerCase());
+          }
+        });
+        rtEvents.forEach(e => {
+          if (targetSet.has((e.name || '').toLowerCase()) && (e.count || 0) > 0) {
+            detectedTargets.add(e.name.toLowerCase());
+          }
+        });
+        summaryEl.textContent = `${detectedTargets.size}/4 target events active · ${histEvents.length} hist / ${rtEvents.length} live`;
+        summaryEl.className = detectedTargets.size > 0 ? 'badge-tag accent' : 'badge-tag';
       }
     }
 
@@ -2033,12 +2261,7 @@
       renderOperatingSystems([]);
       renderGeo([]);
 
-      ['whatsapp', 'email', 'phone', 'forms'].forEach(key => {
-        const cEl = document.getElementById(`conv-${key}`);
-        const sEl = document.getElementById(`status-${key}`);
-        if (cEl) cEl.textContent = '0';
-        if (sEl) sEl.innerHTML = '';
-      });
+      renderConversions();
     }
 
     // ── 4. CHART RENDERING (Chart.js) ────────────────────────
