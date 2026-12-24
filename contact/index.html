@@ -628,6 +628,15 @@
   
   <script src="../main.js?v=20261113_1"></script>
   <script>
+    function pushContactEvent(eventName, params) {
+      if (typeof window.trackSiteEvent === 'function') {
+        return window.trackSiteEvent(eventName, params);
+      }
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push(Object.assign({ event: eventName }, params || {}));
+      return true;
+    }
+
     function sendToWhatsApp() {
       var name    = document.getElementById('name').value.trim();
       var email   = document.getElementById('email').value.trim();
@@ -638,6 +647,11 @@
         return;
       }
       var text = 'Hello Anshid!\n\nName: ' + name + '\nEmail: ' + email + '\nPhone: ' + phone + '\n\nMessage:\n' + message;
+      pushContactEvent('whatsapp_click', {
+        link_url: 'https://wa.me/919778179727',
+        link_source: 'contact_form_button',
+        page_path: window.location.pathname
+      });
       window.open('https://wa.me/919778179727?text=' + encodeURIComponent(text), '_blank');
     }
 
@@ -652,6 +666,11 @@
       }
       var subject = encodeURIComponent('New Inquiry from ' + name);
       var body = encodeURIComponent('Name: ' + name + '\nEmail: ' + email + '\nPhone: ' + phone + '\n\nMessage:\n' + message);
+      pushContactEvent('email_click', {
+        link_url: 'mailto:anshidchelekodan@gmail.com',
+        link_source: 'contact_form_button',
+        page_path: window.location.pathname
+      });
       window.location.href = 'mailto:anshidchelekodan@gmail.com?subject=' + subject + '&body=' + body;
     }
   </script>
@@ -659,10 +678,13 @@
   const scriptURL = "https://script.google.com/macros/s/AKfycby2JChStb3stfB42XRtSn8smtQ51DHbsrzcB_mpRMIrxa8HZqgnfIV-BNWl_NvN8xsg/exec";
   
   const form = document.getElementById("contactForm");
+  let isContactSubmitting = false;
   
   if (form) {
-    form.addEventListener("submit", function(e){
+    form.addEventListener("submit", async function(e){
       e.preventDefault();
+      if (isContactSubmitting) return;
+      isContactSubmitting = true;
   
       const name = document.querySelector("#name").value.trim();
       const phone = document.querySelector("#phone").value.trim();
@@ -687,31 +709,81 @@
         submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
       }
   
-      fetch(scriptURL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(data)
-      })
-      .then(response => {
+      try {
+        // Use CORS simple request (no mode: 'no-cors') so the response can be genuinely confirmed.
+        const response = await fetch(scriptURL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+          },
+          body: JSON.stringify(data)
+        });
+
+        if (!response || response.type === "opaque" || !response.ok) {
+          throw new Error("Form submission could not be confirmed (HTTP " + (response ? response.status : "0") + ").");
+        }
+
+        const rawText = (await response.text()).trim();
+        let confirmed = false;
+
+        if (rawText) {
+          let parsed = null;
+          try {
+            parsed = JSON.parse(rawText);
+          } catch {
+            parsed = null;
+          }
+
+          if (parsed && typeof parsed === "object") {
+            const statusVal = String(parsed.status || parsed.result || "").toLowerCase();
+            if (
+              statusVal === "error" ||
+              statusVal === "failed" ||
+              statusVal === "fail" ||
+              parsed.success === false ||
+              parsed.ok === false
+            ) {
+              throw new Error(parsed.message || parsed.error || "Server reported a submission error.");
+            }
+            confirmed = (
+              statusVal === "success" ||
+              statusVal === "ok" ||
+              parsed.success === true ||
+              parsed.ok === true
+            );
+          } else if (!/^</.test(rawText) && !/<html/i.test(rawText)) {
+            if (/\b(error|failed|exception|invalid)\b/i.test(rawText)) {
+              throw new Error("Server returned an error response.");
+            }
+            confirmed = /\b(success|ok|sent|submitted|thank)\b/i.test(rawText);
+          }
+        }
+
+        if (!confirmed) {
+          throw new Error("Form submission response did not confirm success.");
+        }
+
+        pushContactEvent("form_submit_success", {
+          form_id: "contactForm",
+          form_service: selectedService || "general",
+          page_path: window.location.pathname
+        });
+
         showSuccessMessage();
         form.reset();
         const chips = document.querySelectorAll('.chip');
         if (chips) chips.forEach(c => c.classList.remove('selected'));
         if (typeof updateProgression === 'function') updateProgression();
-      })
-      .catch(error => {
+      } catch (error) {
         console.error("Form submission error:", error);
-        alert("Something went wrong while sending your message. Please try again.");
-      })
-      .finally(() => {
+        alert("Something went wrong while confirming your message. Please try again or reach out via WhatsApp.");
+      } finally {
+        isContactSubmitting = false;
         if (submitBtn) {
           submitBtn.disabled = false;
           submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Send Message';
         }
-      });
+      }
     });
   
     function showSuccessMessage(){

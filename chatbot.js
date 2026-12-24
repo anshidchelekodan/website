@@ -260,8 +260,20 @@
         }
         else if (input.includes('whatsapp') || input.includes('contact')) {
             sendBotMessage("Opening WhatsApp for a direct chat with Anshid...");
+            const waUrl = `https://wa.me/${CONFIG.WHATSAPP_NUMBER}`;
+            const waParams = {
+                link_url: waUrl,
+                link_source: 'chatbot_quick_action',
+                page_path: window.location.pathname
+            };
+            if (typeof window.trackSiteEvent === 'function') {
+                window.trackSiteEvent('whatsapp_click', waParams, `whatsapp_click|${waUrl}|chatbot_quick_action`);
+            } else {
+                window.dataLayer = window.dataLayer || [];
+                window.dataLayer.push(Object.assign({ event: 'whatsapp_click' }, waParams));
+            }
             setTimeout(() => {
-                window.open(`https://wa.me/${CONFIG.WHATSAPP_NUMBER}?text=${encodeURIComponent("Hi Anshid, I'm interested in your digital marketing services.")}`, '_blank');
+                window.open(`${waUrl}?text=${encodeURIComponent("Hi Anshid, I'm interested in your digital marketing services.")}`, '_blank');
             }, 1000);
         }
         else if (input.includes('audit')) {

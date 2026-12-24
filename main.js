@@ -276,3 +276,78 @@ if (eyes.length > 0) {
   }, { passive: true });
 }
 
+/* ─── GA4 / GTM DataLayer Conversion Event Tracking ───────── */
+(function initConversionTracking() {
+  const DEDUPE_MS = 500;
+  const recentEvents = new Map();
+
+  window.trackSiteEvent = function trackSiteEvent(eventName, params, dedupeKey) {
+    if (!eventName || typeof eventName !== 'string') return false;
+    window.dataLayer = window.dataLayer || [];
+
+    const now = Date.now();
+    const key = dedupeKey || `${eventName}|${(params && params.link_url) || ''}|${(params && params.link_source) || ''}`;
+    const lastTs = recentEvents.get(key) || 0;
+    if (now - lastTs < DEDUPE_MS) {
+      return false;
+    }
+    recentEvents.set(key, now);
+
+    if (recentEvents.size > 50) {
+      for (const [k, ts] of recentEvents.entries()) {
+        if (now - ts > DEDUPE_MS * 4) recentEvents.delete(k);
+      }
+    }
+
+    const payload = Object.assign({ event: eventName }, params || {});
+    window.dataLayer.push(payload);
+    return true;
+  };
+
+  function getClickEventName(href) {
+    if (!href) return null;
+    const lower = href.trim().toLowerCase();
+    if (lower.includes('wa.me/') || lower.includes('api.whatsapp.com/')) {
+      return 'whatsapp_click';
+    }
+    if (lower.startsWith('mailto:')) {
+      return 'email_click';
+    }
+    if (lower.startsWith('tel:')) {
+      return 'phone_click';
+    }
+    return null;
+  }
+
+  document.addEventListener('click', (e) => {
+    const target = e.target;
+    if (!target || typeof target.closest !== 'function') return;
+    const link = target.closest('a[href]');
+    if (!link) return;
+
+    const href = link.getAttribute('href') || '';
+    const eventName = getClickEventName(href);
+    if (!eventName) return;
+
+    const linkText = (link.textContent || link.getAttribute('aria-label') || link.getAttribute('title') || '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 80);
+
+    window.trackSiteEvent(
+      eventName,
+      {
+        link_url: href,
+        link_text: linkText,
+        link_source: link.closest('.chatbot-widget, #chatbot-container') ? 'chatbot_link'
+          : link.classList.contains('float-wa') ? 'floating_whatsapp'
+          : link.closest('header') ? 'header'
+          : link.closest('footer') ? 'footer'
+          : 'page_content',
+        page_path: window.location.pathname
+      },
+      `${eventName}|${href}`
+    );
+  });
+})();
+
