@@ -1095,13 +1095,13 @@
               <i class="fas fa-circle-notch fa-spin"></i> Updating...
             </span>
             <span id="rt-updated-at" style="font-size: 0.76rem; color: var(--text-secondary);">Last updated: —</span>
-            <span id="rt-countdown" class="badge-tag" style="font-size: 0.72rem; min-width: 96px; text-align: center;">Auto: 30s</span>
+            <span id="rt-countdown" class="badge-tag" style="font-size: 0.72rem; min-width: 96px; text-align: center;">Auto: 15s</span>
             <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.76rem; color: var(--text-secondary); cursor: pointer;">
               <input type="checkbox" id="rt-auto-toggle" checked style="accent-color: var(--accent-color);"> Auto
             </label>
             <select id="rt-interval-select" aria-label="Realtime refresh interval" style="background: rgba(255,255,255,0.04); color: var(--text-primary); border: 1px solid rgba(255,255,255,0.12); border-radius: 6px; padding: 4px 8px; font-family: inherit; font-size: 0.74rem; color-scheme: dark;">
-              <option value="15">15s</option>
-              <option value="30" selected>30s</option>
+              <option value="15" selected>15s</option>
+              <option value="30">30s</option>
               <option value="60">60s</option>
               <option value="120">2m</option>
             </select>
@@ -1516,11 +1516,24 @@
            7. CONVERSION & ACTION TRACKING
            ==================================================== -->
       <section id="sec-conversions" class="card section-block">
-        <div class="card-header">
+        <div class="card-header" style="flex-wrap: wrap; gap: 0.75rem;">
           <div class="card-title">
             <i class="fas fa-handshake"></i> Direct Inquiries &amp; Conversions
           </div>
-          <span class="badge-tag accent" id="conv-source-badge">GA4 Historical + Live Fallback</span>
+          <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
+            <span id="conv-rt-sync" class="badge-tag" style="display: none; align-items: center; gap: 5px; font-size: 0.68rem; background: var(--accent-soft); color: var(--accent-color); border: 1px solid var(--card-border);">
+              <i class="fas fa-circle-notch fa-spin"></i> Syncing live...
+            </span>
+            <span id="conv-rt-updated" style="font-size: 0.74rem; color: var(--text-secondary);">Last live sync: —</span>
+            <span class="badge-tag accent" id="conv-source-badge">Historical + Live (30m)</span>
+          </div>
+        </div>
+
+        <div id="conv-rt-alert" style="display: none; padding: 0.65rem 0.9rem; border-radius: var(--radius-sm); margin-bottom: 1rem; font-size: 0.78rem; background: rgba(255, 184, 0, 0.12); color: #FFB800; border: 1px solid rgba(255, 184, 0, 0.3); align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
+          <span style="display: inline-flex; align-items: center; gap: 8px;"><i class="fas fa-triangle-exclamation"></i> <span id="conv-rt-alert-msg"></span></span>
+          <button type="button" id="btn-conv-rt-retry" class="btn btn-outline" style="padding: 3px 10px; font-size: 0.72rem; border-color: rgba(255, 184, 0, 0.45); color: #FFB800;">
+            <i class="fas fa-rotate-right"></i> Retry
+          </button>
         </div>
 
         <div class="conversion-grid">
@@ -1529,6 +1542,7 @@
             <div class="conv-count" id="conv-whatsapp">0</div>
             <div class="conv-meta">WhatsApp Inquiries</div>
             <div class="conv-sub" id="sub-whatsapp"></div>
+            <div id="rt-conv-whatsapp" style="margin-top: 0.35rem; font-size: 0.75rem; font-weight: 700; color: var(--accent-color);">Live (30m): —</div>
             <div id="status-whatsapp"></div>
           </div>
 
@@ -1537,6 +1551,7 @@
             <div class="conv-count" id="conv-email">0</div>
             <div class="conv-meta">Direct Email Inquiries</div>
             <div class="conv-sub" id="sub-email"></div>
+            <div id="rt-conv-email" style="margin-top: 0.35rem; font-size: 0.75rem; font-weight: 700; color: var(--accent-color);">Live (30m): —</div>
             <div id="status-email"></div>
           </div>
 
@@ -1545,6 +1560,7 @@
             <div class="conv-count" id="conv-phone">0</div>
             <div class="conv-meta">Phone Call Clicks</div>
             <div class="conv-sub" id="sub-phone"></div>
+            <div id="rt-conv-phone" style="margin-top: 0.35rem; font-size: 0.75rem; font-weight: 700; color: var(--accent-color);">Live (30m): —</div>
             <div id="status-phone"></div>
           </div>
 
@@ -1553,6 +1569,7 @@
             <div class="conv-count" id="conv-forms">0</div>
             <div class="conv-meta">Contact Form Submissions</div>
             <div class="conv-sub" id="sub-forms"></div>
+            <div id="rt-conv-forms" style="margin-top: 0.35rem; font-size: 0.75rem; font-weight: 700; color: var(--accent-color);">Live (30m): —</div>
             <div id="status-forms"></div>
           </div>
         </div>
@@ -1645,8 +1662,8 @@
     let realtimeInFlight = false;
     let analyticsInFlight = false;
     let analyticsAbortController = null;
-    let realtimeIntervalSec = 30;
-    let realtimeCountdown = 30;
+    let realtimeIntervalSec = 15;
+    let realtimeCountdown = 15;
     let currentTrendMetric = 'views';
     let currentPageFilter = 'all';
 
@@ -1728,9 +1745,11 @@
 
     function setRealtimeLoading(isLoading) {
       const indicator = document.getElementById('rt-sync-indicator');
+      const convSync = document.getElementById('conv-rt-sync');
       const btn = document.getElementById('btn-rt-refresh');
       const icon = btn ? btn.querySelector('i') : null;
       if (indicator) indicator.style.display = isLoading ? 'inline-flex' : 'none';
+      if (convSync) convSync.style.display = isLoading ? 'inline-flex' : 'none';
       if (btn) btn.disabled = isLoading;
       if (icon) icon.classList.toggle('fa-spin', isLoading);
       updateRealtimeCountdownUI();
@@ -1740,14 +1759,23 @@
     function showRealtimeAlert(message) {
       const rtAlert = document.getElementById('rt-alert');
       const rtMsg = document.getElementById('rt-alert-msg');
-      if (!rtAlert || !rtMsg) return;
-      rtMsg.textContent = message;
-      rtAlert.style.display = 'flex';
+      if (rtAlert && rtMsg) {
+        rtMsg.textContent = message;
+        rtAlert.style.display = 'flex';
+      }
+      const convAlert = document.getElementById('conv-rt-alert');
+      const convMsg = document.getElementById('conv-rt-alert-msg');
+      if (convAlert && convMsg) {
+        convMsg.textContent = message;
+        convAlert.style.display = 'flex';
+      }
     }
 
     function hideRealtimeAlert() {
       const rtAlert = document.getElementById('rt-alert');
       if (rtAlert) rtAlert.style.display = 'none';
+      const convAlert = document.getElementById('conv-rt-alert');
+      if (convAlert) convAlert.style.display = 'none';
     }
 
     function startRealtimePolling() {
@@ -1836,12 +1864,11 @@
       }
 
       const s = data.summary || {};
+      const updatedText = data.updatedAt && data.updatedAt.display ? data.updatedAt.display : 'IST';
       const updatedEl = document.getElementById('rt-updated-at');
-      if (updatedEl) {
-        updatedEl.textContent = data.updatedAt && data.updatedAt.display
-          ? `Last updated: ${data.updatedAt.display}`
-          : 'Last updated: IST';
-      }
+      if (updatedEl) updatedEl.textContent = `Last updated: ${updatedText}`;
+      const convUpdatedEl = document.getElementById('conv-rt-updated');
+      if (convUpdatedEl) convUpdatedEl.textContent = `Last live sync: ${updatedText}`;
 
       const metricNote = document.getElementById('rt-metric-note');
       const metricNoteText = document.getElementById('rt-metric-note-text');
@@ -2093,10 +2120,10 @@
     }
 
     const TARGET_CONVERSION_EVENTS = [
-      { key: 'whatsapp', convField: 'whatsapp', eventName: 'whatsapp_click', countId: 'conv-whatsapp', subId: 'sub-whatsapp', statusId: 'status-whatsapp' },
-      { key: 'email', convField: 'email', eventName: 'email_click', countId: 'conv-email', subId: 'sub-email', statusId: 'status-email' },
-      { key: 'phone', convField: 'phone', eventName: 'phone_click', countId: 'conv-phone', subId: 'sub-phone', statusId: 'status-phone' },
-      { key: 'forms', convField: 'formSubmissions', eventName: 'form_submit_success', countId: 'conv-forms', subId: 'sub-forms', statusId: 'status-forms' }
+      { key: 'whatsapp', convField: 'whatsapp', eventName: 'whatsapp_click', countId: 'conv-whatsapp', subId: 'sub-whatsapp', rtId: 'rt-conv-whatsapp', statusId: 'status-whatsapp' },
+      { key: 'email', convField: 'email', eventName: 'email_click', countId: 'conv-email', subId: 'sub-email', rtId: 'rt-conv-email', statusId: 'status-email' },
+      { key: 'phone', convField: 'phone', eventName: 'phone_click', countId: 'conv-phone', subId: 'sub-phone', rtId: 'rt-conv-phone', statusId: 'status-phone' },
+      { key: 'forms', convField: 'formSubmissions', eventName: 'form_submit_success', countId: 'conv-forms', subId: 'sub-forms', rtId: 'rt-conv-forms', statusId: 'status-forms' }
     ];
 
     function getRealtimeEventCount(eventName) {
@@ -2128,6 +2155,7 @@
       TARGET_CONVERSION_EVENTS.forEach(item => {
         const countEl = document.getElementById(item.countId);
         const subEl = document.getElementById(item.subId);
+        const rtEl = document.getElementById(item.rtId);
         const statusEl = document.getElementById(item.statusId);
         if (!countEl) return;
 
@@ -2135,41 +2163,30 @@
         const histCount = (convObj && typeof convObj === 'object') ? (convObj.count || 0) : (convObj || 0);
         const histConfigured = Boolean(convObj && typeof convObj === 'object' && convObj.configured);
         const liveCount = getRealtimeEventCount(item.eventName);
+        if (liveCount > 0) usingLiveFallback = true;
 
-        if (histCount > 0) {
-          countEl.textContent = formatNumber(histCount);
-          if (subEl) {
-            subEl.textContent = liveCount > 0
-              ? `${periodLabel} · Live (30m): ${formatNumber(liveCount)}`
-              : `Historical (${periodLabel})`;
-          }
-          if (statusEl) {
+        // Historical count only (never add realtime to historical)
+        countEl.textContent = hasHistoricalPayload ? formatNumber(histCount) : '—';
+        if (subEl) {
+          subEl.textContent = hasHistoricalPayload ? `Historical (${periodLabel})` : 'Loading historical...';
+        }
+        if (rtEl) {
+          rtEl.textContent = hasRealtimePayload ? `Live (30m): ${formatNumber(liveCount)}` : 'Live (30m): —';
+        }
+
+        if (statusEl) {
+          if (!hasHistoricalPayload && !hasRealtimePayload) {
+            statusEl.innerHTML = '<span class="badge-tag" style="font-size:0.65rem;">Checking GA4...</span>';
+          } else if (liveCount > 0) {
+            statusEl.innerHTML = `<span class="badge-tag accent" style="font-size:0.65rem;" title="Active in GA4 Realtime (last 30m) for ${escapeHtml(item.eventName)}">● Live Activity (30m)</span>`;
+          } else if (histCount > 0) {
             statusEl.innerHTML = `<span class="badge-tag accent" style="font-size:0.65rem;" title="Verified in GA4 standard report for ${escapeHtml(item.eventName)}">● GA4 Verified</span>`;
-          }
-        } else if (liveCount > 0) {
-          usingLiveFallback = true;
-          countEl.textContent = formatNumber(liveCount);
-          if (subEl) {
-            subEl.textContent = `Live (30m) · Historical: 0`;
-          }
-          if (statusEl) {
-            statusEl.innerHTML = `<span class="badge-tag accent" style="font-size:0.65rem;" title="Detected in GA4 Realtime (last 30m); standard report updates in 24–48h">● Live (30m Fallback)</span>`;
-          }
-        } else {
-          countEl.textContent = '0';
-          if (subEl) {
-            subEl.textContent = hasHistoricalPayload ? `Historical (${periodLabel}): 0 · Live (30m): 0` : 'Checking GA4...';
-          }
-          if (statusEl) {
-            if (!hasHistoricalPayload && !hasRealtimePayload) {
-              statusEl.innerHTML = '<span class="badge-tag" style="font-size:0.65rem;">Checking GA4...</span>';
-            } else if (histConfigured) {
-              statusEl.innerHTML = `<span class="badge-tag accent" style="font-size:0.65rem;">● GA4 Configured (0)</span>`;
-            } else if (anyGA4Activity) {
-              statusEl.innerHTML = `<span class="badge-tag" style="font-size:0.65rem;" title="GA4 is active, but ${escapeHtml(item.eventName)} has 0 recorded events in this range or last 30m (new events take 24–48h in historical reports)">0 in Range · GA4 Active</span>`;
-            } else {
-              statusEl.innerHTML = `<span class="badge-tag" style="font-size:0.65rem;" title="No GA4 events received yet for ${escapeHtml(item.eventName)}">No Events Yet</span>`;
-            }
+          } else if (histConfigured) {
+            statusEl.innerHTML = `<span class="badge-tag accent" style="font-size:0.65rem;">● GA4 Configured (0)</span>`;
+          } else if (anyGA4Activity) {
+            statusEl.innerHTML = `<span class="badge-tag" style="font-size:0.65rem;">0 in Range · GA4 Active</span>`;
+          } else {
+            statusEl.innerHTML = `<span class="badge-tag" style="font-size:0.65rem;">No Events Yet</span>`;
           }
         }
       });
@@ -3146,6 +3163,10 @@ Strategy + Measurement = Sustainable ROI.
           loadRealtime(true);
         });
       }
+      const btnConvRtRetry = document.getElementById('btn-conv-rt-retry');
+      if (btnConvRtRetry) {
+        btnConvRtRetry.addEventListener('click', () => loadRealtime(true));
+      }
       const btnRtRetry = document.getElementById('btn-rt-retry');
       if (btnRtRetry) {
         btnRtRetry.addEventListener('click', () => {
@@ -3154,7 +3175,7 @@ Strategy + Measurement = Sustainable ROI.
       }
       const rtIntervalSelect = document.getElementById('rt-interval-select');
       if (rtIntervalSelect) {
-        const savedInterval = parseInt(localStorage.getItem('rt_interval_sec') || '30', 10);
+        const savedInterval = parseInt(localStorage.getItem('rt_interval_sec') || '15', 10);
         if ([15, 30, 60, 120].includes(savedInterval)) {
           realtimeIntervalSec = savedInterval;
           realtimeCountdown = savedInterval;
