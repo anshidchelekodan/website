@@ -836,14 +836,238 @@
       }
     }
 
+    /* ========================================================
+       COMPACT TABBED LAYOUT & COLLAPSIBLE PANELS
+       ======================================================== */
+    .dashboard-container {
+      padding: 1.25rem 1.5rem 2.5rem;
+    }
+
+    .top-nav {
+      margin-bottom: 1rem;
+      padding-bottom: 0.9rem;
+    }
+
+    .filter-bar {
+      margin-bottom: 1rem;
+      padding: 0.6rem 0.9rem;
+    }
+
+    .card {
+      padding: 1.15rem;
+    }
+
+    .card-header {
+      margin-bottom: 0.85rem;
+    }
+
+    .kpi-grid {
+      gap: 0.9rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .grid-2col,
+    .grid-3col {
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .section-block {
+      margin-bottom: 1.35rem;
+    }
+
+    .section-heading-row {
+      margin: 1.15rem 0 0.75rem 0;
+    }
+
+    th {
+      padding: 8px 10px;
+      font-size: 0.7rem;
+    }
+
+    td {
+      padding: 8px 10px;
+      font-size: 0.8rem;
+    }
+
+    /* Main 3-Tab Navigation */
+    .dashboard-tabs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius-md);
+      margin-bottom: 1.25rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .dashboard-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: var(--transition);
+      flex-shrink: 0;
+    }
+
+    .tab-btn:hover {
+      color: #FFF;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .tab-btn.active {
+      color: #050807;
+      background: var(--accent-color);
+      border-color: var(--accent-color);
+      box-shadow: 0 4px 16px rgba(46, 230, 166, 0.25);
+    }
+
+    .tab-btn.active i {
+      color: #050807;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Compact Overview Grid */
+    .ov-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1.1rem;
+    }
+
+    @media (max-width: 1080px) {
+      .ov-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 560px) {
+      .ov-kpi-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .ov-card {
+      padding: 1rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      height: 100%;
+    }
+
+    .ov-card .kpi-value {
+      font-size: 1.65rem;
+    }
+
+    .ov-mini-conv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.7rem;
+      margin-bottom: 0.9rem;
+    }
+
+    @media (max-width: 480px) {
+      .ov-mini-conv-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .ov-mini-conv-item {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: var(--radius-sm);
+      padding: 0.7rem 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Collapsible Detail Panels in GA4 Tab */
+    details.collapse-panel {
+      background: rgba(255, 255, 255, 0.015);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius-md);
+      margin-bottom: 1rem;
+      overflow: hidden;
+    }
+
+    details.collapse-panel > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 0.85rem 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: #FFF;
+      user-select: none;
+      transition: var(--transition);
+    }
+
+    details.collapse-panel > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.collapse-panel > summary:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    details.collapse-panel > summary .collapse-chevron {
+      transition: transform 0.2s ease;
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+    }
+
+    details.collapse-panel[open] > summary .collapse-chevron {
+      transform: rotate(180deg);
+      color: var(--accent-color);
+    }
+
+    details.collapse-panel[open] > summary {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .collapse-body {
+      padding: 1rem 1.15rem 0.25rem;
+    }
+
     /* Print / PDF Styling */
     @media print {
       body {
         background: #FFF !important;
         color: #000 !important;
       }
-      .top-nav, .section-nav, .filter-bar, .modal-overlay, .btn {
+      .top-nav, .section-nav, .dashboard-tabs, .filter-bar, .modal-overlay, .btn {
         display: none !important;
+      }
+      .tab-panel {
+        display: block !important;
       }
       .card {
         border: 1px solid #CCC !important;
@@ -980,15 +1204,163 @@
         </button>
       </div>
 
+      <!-- Main 3-Tab Navigation -->
+      <div class="dashboard-tabs" id="dashboard-tabs" role="tablist" aria-label="Dashboard Views">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="overview" id="tab-btn-overview">
+          <i class="fas fa-gauge-high"></i> Overview
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="ga4" id="tab-btn-ga4">
+          <i class="fas fa-chart-line"></i> GA4 Analytics
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="gsc" id="tab-btn-gsc">
+          <i class="fab fa-google"></i> Google Search Console
+        </button>
+      </div>
+
+      <!-- ====================================================
+           TAB 1: COMPACT OVERVIEW (DEFAULT)
+           ==================================================== -->
+      <div id="tab-overview" class="tab-panel active" role="tabpanel" aria-labelledby="tab-btn-overview">
+        <div class="section-heading-row" style="margin-top: 0;">
+          <h2><i class="fas fa-gauge-high"></i> Executive Overview <span class="badge-tag accent">Summary</span></h2>
+          <span style="font-size: 0.74rem; color: var(--text-muted);" id="ov-sync-note">GA4 + Search Console snapshot</span>
+        </div>
+
+        <!-- Row 1: GA4 & Live Snapshot -->
+        <div class="ov-kpi-grid">
+          <div class="card ov-card">
+            <div class="kpi-label"><span>Live Visitors</span><i class="fas fa-tower-broadcast"></i></div>
+            <div class="kpi-value" id="ov-live-users">—</div>
+            <div class="kpi-sub">
+              <span class="badge-tag accent" id="ov-live-5m">0 in 5m</span>
+              <span id="ov-live-30m">30m active</span>
+            </div>
+          </div>
+
+          <div class="card ov-card">
+            <div class="kpi-label"><span>GA4 Visitors</span><i class="fas fa-users"></i></div>
+            <div class="kpi-value" id="ov-ga-users">—</div>
+            <div class="kpi-sub">
+              <span class="badge-tag" id="ov-ga-sessions">0 sessions</span>
+              <span>selected range</span>
+            </div>
+          </div>
+
+          <div class="card ov-card">
+            <div class="kpi-label"><span>GA4 Pageviews</span><i class="fas fa-eye"></i></div>
+            <div class="kpi-value" id="ov-ga-views">—</div>
+            <div class="kpi-sub">
+              <span class="badge-tag accent" id="ov-ga-engagement">0% eng.</span>
+              <span>engagement rate</span>
+            </div>
+          </div>
+
+          <div class="card ov-card">
+            <div class="kpi-label"><span>Direct Conversions</span><i class="fas fa-handshake"></i></div>
+            <div class="kpi-value" id="ov-conv-hist">—</div>
+            <div class="kpi-sub">
+              <span class="badge-tag accent" id="ov-conv-live">Live (30m): —</span>
+              <span>hist / live separate</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 2: Google Search Console Snapshot -->
+        <div class="ov-kpi-grid">
+          <div class="card ov-card">
+            <div class="kpi-label"><span>GSC Organic Clicks</span><i class="fas fa-arrow-pointer"></i></div>
+            <div class="kpi-value" id="ov-gsc-clicks">—</div>
+            <div class="kpi-sub"><span class="badge-tag accent">Search Console</span><span id="ov-gsc-period">28 Days</span></div>
+          </div>
+
+          <div class="card ov-card">
+            <div class="kpi-label"><span>GSC Impressions</span><i class="fas fa-magnifying-glass"></i></div>
+            <div class="kpi-value" id="ov-gsc-impressions">—</div>
+            <div class="kpi-sub"><span class="badge-tag">Search Visibility</span><span>organic SERP</span></div>
+          </div>
+
+          <div class="card ov-card">
+            <div class="kpi-label"><span>GSC Average CTR</span><i class="fas fa-percent"></i></div>
+            <div class="kpi-value" id="ov-gsc-ctr">—</div>
+            <div class="kpi-sub"><span class="badge-tag">Click-through</span><span>clicks / impressions</span></div>
+          </div>
+
+          <div class="card ov-card">
+            <div class="kpi-label"><span>GSC Avg Position</span><i class="fas fa-ranking-star"></i></div>
+            <div class="kpi-value" id="ov-gsc-position">—</div>
+            <div class="kpi-sub"><span class="badge-tag">SERP Rank</span><span>lower is higher</span></div>
+          </div>
+        </div>
+
+        <!-- Row 3: Compact Traffic Chart + Conversion Summary & Quick Links -->
+        <div class="grid-2col" style="margin-bottom: 0;">
+          <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+            <div class="card-header">
+              <div class="card-title"><i class="fas fa-chart-area"></i> Traffic Performance (Pageviews)</div>
+              <button type="button" class="btn btn-outline" onclick="switchDashboardTab('ga4')" style="padding: 4px 10px; font-size: 0.72rem;">
+                Full GA4 Report <i class="fas fa-arrow-right"></i>
+              </button>
+            </div>
+            <div class="chart-wrap" style="height: 205px;">
+              <canvas id="overviewTrendChart"></canvas>
+            </div>
+          </div>
+
+          <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+              <div class="card-header">
+                <div class="card-title"><i class="fas fa-bolt"></i> Conversion Summary &amp; Quick Reports</div>
+                <span class="badge-tag" id="ov-conv-badge">Hist · Live (30m)</span>
+              </div>
+
+              <div class="ov-mini-conv-grid">
+                <div class="ov-mini-conv-item">
+                  <span style="font-size: 0.78rem; color: var(--text-secondary);"><i class="fab fa-whatsapp" style="color: #25D366; margin-right: 6px;"></i>WhatsApp</span>
+                  <span style="font-size: 0.85rem; font-weight: 700; color: #FFF;" id="ov-c-whatsapp">— <span style="color: var(--accent-color); font-size: 0.72rem;">(0 live)</span></span>
+                </div>
+                <div class="ov-mini-conv-item">
+                  <span style="font-size: 0.78rem; color: var(--text-secondary);"><i class="fas fa-envelope" style="color: #EA4335; margin-right: 6px;"></i>Email</span>
+                  <span style="font-size: 0.85rem; font-weight: 700; color: #FFF;" id="ov-c-email">— <span style="color: var(--accent-color); font-size: 0.72rem;">(0 live)</span></span>
+                </div>
+                <div class="ov-mini-conv-item">
+                  <span style="font-size: 0.78rem; color: var(--text-secondary);"><i class="fas fa-phone-volume" style="color: #34B7F1; margin-right: 6px;"></i>Phone</span>
+                  <span style="font-size: 0.85rem; font-weight: 700; color: #FFF;" id="ov-c-phone">— <span style="color: var(--accent-color); font-size: 0.72rem;">(0 live)</span></span>
+                </div>
+                <div class="ov-mini-conv-item">
+                  <span style="font-size: 0.78rem; color: var(--text-secondary);"><i class="fas fa-paper-plane" style="color: var(--accent-color); margin-right: 6px;"></i>Forms</span>
+                  <span style="font-size: 0.85rem; font-weight: 700; color: #FFF;" id="ov-c-forms">— <span style="color: var(--accent-color); font-size: 0.72rem;">(0 live)</span></span>
+                </div>
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; padding-top: 0.5rem; border-top: 1px solid rgba(255,255,255,0.06);">
+              <button type="button" class="btn btn-outline" onclick="switchDashboardTab('ga4', 'sec-live')" style="flex: 1; justify-content: center; font-size: 0.75rem; padding: 7px 10px;">
+                <i class="fas fa-tower-broadcast" style="color: var(--accent-color);"></i> Live Visitors
+              </button>
+              <button type="button" class="btn btn-outline" onclick="switchDashboardTab('ga4', 'sec-sources')" style="flex: 1; justify-content: center; font-size: 0.75rem; padding: 7px 10px;">
+                <i class="fas fa-share-nodes" style="color: var(--accent-color);"></i> Traffic Sources
+              </button>
+              <button type="button" class="btn btn-outline" onclick="switchDashboardTab('gsc')" style="flex: 1; justify-content: center; font-size: 0.75rem; padding: 7px 10px;">
+                <i class="fab fa-google" style="color: var(--accent-color);"></i> Search Queries
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====================================================
+           TAB 2: DETAILED GA4 ANALYTICS
+           ==================================================== -->
+      <div id="tab-ga4" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-ga4">
       <!-- Section Quick Navigation -->
-      <nav class="section-nav" aria-label="Dashboard Sections">
-        <a href="#sec-overview"><i class="fas fa-gauge-high"></i> Overview</a>
+      <nav class="section-nav" aria-label="GA4 Sections">
+        <a href="#sec-overview"><i class="fas fa-gauge-high"></i> Key Metrics</a>
         <a href="#sec-live"><i class="fas fa-tower-broadcast"></i> Live Visitors</a>
+        <a href="#sec-conversions"><i class="fas fa-handshake"></i> Conversions</a>
         <a href="#sec-visitor-intel"><i class="fas fa-clock"></i> Visitor Intelligence</a>
         <a href="#sec-sources"><i class="fas fa-share-nodes"></i> Traffic Sources</a>
         <a href="#sec-pages"><i class="fas fa-newspaper"></i> Pages &amp; Landing</a>
         <a href="#sec-devices-geo"><i class="fas fa-earth-asia"></i> Devices &amp; Geo</a>
-        <a href="#sec-conversions"><i class="fas fa-handshake"></i> Conversions</a>
       </nav>
 
       <!-- ====================================================
@@ -1268,248 +1640,259 @@
           </div>
         </div>
 
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title"><i class="fas fa-calendar-day"></i> Recent Recorded Activity Windows (IST)</div>
-            <span class="badge-tag" id="latest-activity-pill">Latest: —</span>
+        <details class="collapse-panel" style="margin-top: 0.75rem;">
+          <summary>
+            <span><i class="fas fa-calendar-day" style="color: var(--accent-color); margin-right: 8px;"></i> Recent Recorded Activity Windows (IST) <span class="badge-tag" id="latest-activity-pill" style="margin-left: 6px;">Latest: —</span></span>
+            <i class="fas fa-chevron-down collapse-chevron"></i>
+          </summary>
+          <div class="collapse-body">
+            <div class="table-container" style="max-height: 240px; overflow-y: auto;">
+              <table id="activity-windows-table">
+                <thead>
+                  <tr><th>Date (IST)</th><th>Arrival Hour Window</th><th>Active Users</th><th>Sessions</th><th>Pageviews</th></tr>
+                </thead>
+                <tbody><tr><td colspan="5" style="text-align:center; color: var(--text-muted);">Loading activity windows...</td></tr></tbody>
+              </table>
+            </div>
+            <div class="intel-note" style="margin-bottom: 0.85rem;">
+              <i class="fas fa-shield-halved" style="color: var(--accent-color); margin-right: 6px;"></i>
+              GA4 Data API reports aggregate session start/activity windows and average session duration in your property timezone (Asia/Kolkata). Exact individual visitor exit timestamps are not exposed by GA4 and are never fabricated.
+            </div>
           </div>
-          <div class="table-container" style="max-height: 250px; overflow-y: auto;">
-            <table id="activity-windows-table">
-              <thead>
-                <tr><th>Date (IST)</th><th>Arrival Hour Window</th><th>Active Users</th><th>Sessions</th><th>Pageviews</th></tr>
-              </thead>
-              <tbody><tr><td colspan="5" style="text-align:center; color: var(--text-muted);">Loading activity windows...</td></tr></tbody>
-            </table>
-          </div>
-          <div class="intel-note">
-            <i class="fas fa-shield-halved" style="color: var(--accent-color); margin-right: 6px;"></i>
-            GA4 Data API reports aggregate session start/activity windows and average session duration in your property timezone (Asia/Kolkata). Exact individual visitor exit timestamps are not exposed by GA4 and are never fabricated.
-          </div>
-        </div>
+        </details>
       </section>
 
       <!-- ====================================================
-           4. CHANNELS, TRAFFIC SOURCES & CAMPAIGNS
+           4. CHANNELS, TRAFFIC SOURCES & CAMPAIGNS (COLLAPSIBLE)
            ==================================================== -->
       <section id="sec-sources" class="section-block">
-        <div class="section-heading-row">
-          <h2><i class="fas fa-share-nodes"></i> Traffic Source &amp; Campaign Intelligence</h2>
-          <span class="badge-tag">Source / Medium / UTM</span>
-        </div>
-
-        <div class="card" style="margin-bottom: 1.5rem;">
-          <div class="card-header">
-            <div class="card-title"><i class="fas fa-diagram-project"></i> Categorized Acquisition Sources (AI Referrals, LinkedIn, Organic, Direct &amp; Paid)</div>
-            <span class="badge-tag accent">Exact Attribution</span>
-          </div>
-          <div class="table-container">
-            <table id="source-categories-table">
-              <thead>
-                <tr>
-                  <th>Source Category</th>
-                  <th>Users</th>
-                  <th>Sessions</th>
-                  <th>Pageviews</th>
-                  <th>Engagement Rate</th>
-                  <th>Conversions</th>
-                  <th>Conv. Rate</th>
-                </tr>
-              </thead>
-              <tbody><tr><td colspan="7" style="text-align:center; color: var(--text-muted);">Loading source categories...</td></tr></tbody>
-            </table>
-          </div>
-        </div>
-
-        <section class="grid-2col">
-          <!-- Channels Doughnut -->
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title">
-                <i class="fas fa-layer-group"></i> Default Channel Group
+        <details class="collapse-panel" open>
+          <summary>
+            <span><i class="fas fa-share-nodes" style="color: var(--accent-color); margin-right: 8px;"></i> Traffic Source &amp; Campaign Intelligence <span class="badge-tag" style="margin-left: 6px;">Source / Medium / UTM</span></span>
+            <i class="fas fa-chevron-down collapse-chevron"></i>
+          </summary>
+          <div class="collapse-body">
+            <div class="card" style="margin-bottom: 1rem;">
+              <div class="card-header">
+                <div class="card-title"><i class="fas fa-diagram-project"></i> Categorized Acquisition Sources (AI Referrals, LinkedIn, Organic, Direct &amp; Paid)</div>
+                <span class="badge-tag accent">Exact Attribution</span>
               </div>
-              <span class="badge-tag">Acquisition</span>
-            </div>
-            <div class="chart-wrap" style="height: 250px;">
-              <canvas id="channelChart"></canvas>
-            </div>
-            <div id="channels-list" style="margin-top: 1rem;"></div>
-          </div>
-
-          <!-- Sources Table -->
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title">
-                <i class="fas fa-globe"></i> Detailed Sources &amp; Mediums
+              <div class="table-container">
+                <table id="source-categories-table">
+                  <thead>
+                    <tr>
+                      <th>Source Category</th>
+                      <th>Users</th>
+                      <th>Sessions</th>
+                      <th>Pageviews</th>
+                      <th>Engagement Rate</th>
+                      <th>Conversions</th>
+                      <th>Conv. Rate</th>
+                    </tr>
+                  </thead>
+                  <tbody><tr><td colspan="7" style="text-align:center; color: var(--text-muted);">Loading source categories...</td></tr></tbody>
+                </table>
               </div>
-              <span class="badge-tag">Top 50</span>
             </div>
-            <div class="table-container" style="max-height: 360px; overflow-y: auto;">
-              <table id="sources-table">
-                <thead>
-                  <tr>
-                    <th>Source / Medium</th>
-                    <th>Category</th>
-                    <th>Sessions</th>
-                    <th>Users</th>
-                    <th>Eng. Rate</th>
-                    <th>Conv.</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr><td colspan="6" style="text-align:center; color: var(--text-muted);">Loading data...</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </section>
 
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title"><i class="fas fa-bullhorn"></i> UTM &amp; Marketing Campaigns</div>
-            <span class="badge-tag">sessionCampaignName</span>
+            <section class="grid-2col">
+              <!-- Channels Doughnut -->
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title">
+                    <i class="fas fa-layer-group"></i> Default Channel Group
+                  </div>
+                  <span class="badge-tag">Acquisition</span>
+                </div>
+                <div class="chart-wrap" style="height: 230px;">
+                  <canvas id="channelChart"></canvas>
+                </div>
+                <div id="channels-list" style="margin-top: 0.85rem;"></div>
+              </div>
+
+              <!-- Sources Table -->
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title">
+                    <i class="fas fa-globe"></i> Detailed Sources &amp; Mediums
+                  </div>
+                  <span class="badge-tag">Top 50</span>
+                </div>
+                <div class="table-container" style="max-height: 320px; overflow-y: auto;">
+                  <table id="sources-table">
+                    <thead>
+                      <tr>
+                        <th>Source / Medium</th>
+                        <th>Category</th>
+                        <th>Sessions</th>
+                        <th>Users</th>
+                        <th>Eng. Rate</th>
+                        <th>Conv.</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr><td colspan="6" style="text-align:center; color: var(--text-muted);">Loading data...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
+
+            <div class="card" style="margin-bottom: 0.85rem;">
+              <div class="card-header">
+                <div class="card-title"><i class="fas fa-bullhorn"></i> UTM &amp; Marketing Campaigns</div>
+                <span class="badge-tag">sessionCampaignName</span>
+              </div>
+              <div class="table-container">
+                <table id="campaigns-table">
+                  <thead>
+                    <tr><th>Campaign Name</th><th>Sessions</th><th>Users</th><th>Pageviews</th><th>Eng. Rate</th><th>Conversions</th></tr>
+                  </thead>
+                  <tbody><tr><td colspan="6" style="text-align:center; color: var(--text-muted);">Loading campaign data...</td></tr></tbody>
+                </table>
+              </div>
+            </div>
           </div>
-          <div class="table-container">
-            <table id="campaigns-table">
-              <thead>
-                <tr><th>Campaign Name</th><th>Sessions</th><th>Users</th><th>Pageviews</th><th>Eng. Rate</th><th>Conversions</th></tr>
-              </thead>
-              <tbody><tr><td colspan="6" style="text-align:center; color: var(--text-muted);">Loading campaign data...</td></tr></tbody>
-            </table>
-          </div>
-        </div>
+        </details>
       </section>
 
       <!-- ====================================================
-           5. TOP PERFORMING PAGES & LANDING PAGES
+           5. TOP PERFORMING PAGES & LANDING PAGES (COLLAPSIBLE)
            ==================================================== -->
       <section id="sec-pages" class="section-block">
-        <div class="section-heading-row">
-          <h2><i class="fas fa-newspaper"></i> Normalized Pages &amp; Landing Pages</h2>
-          <span class="badge-tag">Duplicate URLs Consolidated</span>
-        </div>
+        <details class="collapse-panel">
+          <summary>
+            <span><i class="fas fa-newspaper" style="color: var(--accent-color); margin-right: 8px;"></i> Normalized Pages &amp; Landing Pages <span class="badge-tag" style="margin-left: 6px;">Duplicate URLs Consolidated</span></span>
+            <i class="fas fa-chevron-down collapse-chevron"></i>
+          </summary>
+          <div class="collapse-body">
+            <section class="card" style="margin-bottom: 1rem;">
+              <div class="card-header">
+                <div class="card-title">
+                  <i class="fas fa-file-lines"></i> Top-Performing Content &amp; Pages
+                </div>
+                <div class="filter-pills" style="padding: 2px;">
+                  <button class="pill-btn active" onclick="filterPages('all', event)">All Pages</button>
+                  <button class="pill-btn" onclick="filterPages('blog', event)">Blog Articles Only</button>
+                </div>
+              </div>
+              <div class="table-container">
+                <table id="pages-table">
+                  <thead>
+                    <tr>
+                      <th>Normalized Path</th>
+                      <th>Page Title</th>
+                      <th>Views</th>
+                      <th>Active Users</th>
+                      <th>Avg Eng.</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td colspan="6" style="text-align:center; color: var(--text-muted);">Loading pages...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
 
-        <section class="card" style="margin-bottom: 1.5rem;">
-          <div class="card-header">
-            <div class="card-title">
-              <i class="fas fa-file-lines"></i> Top-Performing Content &amp; Pages
+            <div class="card" style="margin-bottom: 0.85rem;">
+              <div class="card-header">
+                <div class="card-title"><i class="fas fa-plane-arrival"></i> Top Landing Pages</div>
+                <span class="badge-tag">Session Entry</span>
+              </div>
+              <div class="table-container">
+                <table id="landing-pages-table">
+                  <thead>
+                    <tr><th>Landing Page</th><th>Sessions</th><th>Users</th><th>New Users</th><th>Eng. Rate</th><th>Avg Session</th></tr>
+                  </thead>
+                  <tbody><tr><td colspan="6" style="text-align:center; color: var(--text-muted);">Loading landing pages...</td></tr></tbody>
+                </table>
+              </div>
             </div>
-            <div class="filter-pills" style="padding: 2px;">
-              <button class="pill-btn active" onclick="filterPages('all', event)">All Pages</button>
-              <button class="pill-btn" onclick="filterPages('blog', event)">Blog Articles Only</button>
-            </div>
           </div>
-          <div class="table-container">
-            <table id="pages-table">
-              <thead>
-                <tr>
-                  <th>Normalized Path</th>
-                  <th>Page Title</th>
-                  <th>Views</th>
-                  <th>Active Users</th>
-                  <th>Avg Eng.</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><td colspan="6" style="text-align:center; color: var(--text-muted);">Loading pages...</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title"><i class="fas fa-plane-arrival"></i> Top Landing Pages</div>
-            <span class="badge-tag">Session Entry</span>
-          </div>
-          <div class="table-container">
-            <table id="landing-pages-table">
-              <thead>
-                <tr><th>Landing Page</th><th>Sessions</th><th>Users</th><th>New Users</th><th>Eng. Rate</th><th>Avg Session</th></tr>
-              </thead>
-              <tbody><tr><td colspan="6" style="text-align:center; color: var(--text-muted);">Loading landing pages...</td></tr></tbody>
-            </table>
-          </div>
-        </div>
+        </details>
       </section>
 
       <!-- ====================================================
-           6. DEVICES, BROWSERS, OS & GEOGRAPHIC BREAKDOWN
+           6. DEVICES, BROWSERS, OS & GEOGRAPHIC BREAKDOWN (COLLAPSIBLE)
            ==================================================== -->
       <section id="sec-devices-geo" class="section-block">
-        <div class="section-heading-row">
-          <h2><i class="fas fa-earth-asia"></i> Device, Browser, OS &amp; Geographic Intelligence</h2>
-          <span class="badge-tag">Approximate Location</span>
-        </div>
-
-        <section class="grid-2col">
-          <!-- Device Category -->
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title">
-                <i class="fas fa-mobile-screen"></i> Device Category
+        <details class="collapse-panel">
+          <summary>
+            <span><i class="fas fa-earth-asia" style="color: var(--accent-color); margin-right: 8px;"></i> Device, Browser, OS &amp; Geographic Intelligence <span class="badge-tag" style="margin-left: 6px;">Approximate Location</span></span>
+            <i class="fas fa-chevron-down collapse-chevron"></i>
+          </summary>
+          <div class="collapse-body">
+            <section class="grid-2col">
+              <!-- Device Category -->
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title">
+                    <i class="fas fa-mobile-screen"></i> Device Category
+                  </div>
+                  <span class="badge-tag">Share by Sessions</span>
+                </div>
+                <div id="devices-container" style="display: flex; flex-direction: column; gap: 0.85rem; padding: 0.5rem 0;">
+                  <!-- Populated dynamically -->
+                </div>
               </div>
-              <span class="badge-tag">Share by Sessions</span>
-            </div>
-            <div id="devices-container" style="display: flex; flex-direction: column; gap: 1rem; padding: 1rem 0;">
-              <!-- Populated dynamically -->
-            </div>
-          </div>
 
-          <!-- Geography (Countries & Cities) -->
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title">
-                <i class="fas fa-map-location-dot"></i> Geographic Distribution (Approx.)
+              <!-- Geography (Countries & Cities) -->
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title">
+                    <i class="fas fa-map-location-dot"></i> Geographic Distribution (Approx.)
+                  </div>
+                  <span class="badge-tag">Location</span>
+                </div>
+                <div class="table-container" style="max-height: 260px; overflow-y: auto;">
+                  <table id="geo-table">
+                    <thead>
+                      <tr>
+                        <th>Country</th>
+                        <th>City</th>
+                        <th>Visitors</th>
+                        <th>Sessions</th>
+                        <th>Eng. Rate</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr><td colspan="5" style="text-align:center; color: var(--text-muted);">Loading location data...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
               </div>
-              <span class="badge-tag">Location</span>
-            </div>
-            <div class="table-container" style="max-height: 300px; overflow-y: auto;">
-              <table id="geo-table">
-                <thead>
-                  <tr>
-                    <th>Country</th>
-                    <th>City</th>
-                    <th>Visitors</th>
-                    <th>Sessions</th>
-                    <th>Eng. Rate</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr><td colspan="5" style="text-align:center; color: var(--text-muted);">Loading location data...</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </section>
+            </section>
 
-        <section class="grid-2col">
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title"><i class="fas fa-window-restore"></i> Browsers</div>
-              <span class="badge-tag">Top 12</span>
-            </div>
-            <div class="table-container">
-              <table id="browsers-table">
-                <thead><tr><th>Browser</th><th>Users</th><th>Sessions</th><th>Eng. Rate</th></tr></thead>
-                <tbody><tr><td colspan="4" style="text-align:center; color: var(--text-muted);">Loading...</td></tr></tbody>
-              </table>
-            </div>
-          </div>
+            <section class="grid-2col" style="margin-bottom: 0.85rem;">
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title"><i class="fas fa-window-restore"></i> Browsers</div>
+                  <span class="badge-tag">Top 12</span>
+                </div>
+                <div class="table-container">
+                  <table id="browsers-table">
+                    <thead><tr><th>Browser</th><th>Users</th><th>Sessions</th><th>Eng. Rate</th></tr></thead>
+                    <tbody><tr><td colspan="4" style="text-align:center; color: var(--text-muted);">Loading...</td></tr></tbody>
+                  </table>
+                </div>
+              </div>
 
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title"><i class="fas fa-microchip"></i> Operating Systems</div>
-              <span class="badge-tag">Top 12</span>
-            </div>
-            <div class="table-container">
-              <table id="os-table">
-                <thead><tr><th>Operating System</th><th>Users</th><th>Sessions</th><th>Eng. Rate</th></tr></thead>
-                <tbody><tr><td colspan="4" style="text-align:center; color: var(--text-muted);">Loading...</td></tr></tbody>
-              </table>
-            </div>
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title"><i class="fas fa-microchip"></i> Operating Systems</div>
+                  <span class="badge-tag">Top 12</span>
+                </div>
+                <div class="table-container">
+                  <table id="os-table">
+                    <thead><tr><th>Operating System</th><th>Users</th><th>Sessions</th><th>Eng. Rate</th></tr></thead>
+                    <tbody><tr><td colspan="4" style="text-align:center; color: var(--text-muted);">Loading...</td></tr></tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
           </div>
-        </section>
+        </details>
       </section>
 
       <!-- ====================================================
@@ -1604,10 +1987,12 @@
           <i class="fas fa-circle-info"></i> Note: Tracks exact GA4 events (<code>whatsapp_click</code>, <code>email_click</code>, <code>phone_click</code>, <code>form_submit_success</code>). Historical counts use GA4 <code>runReport</code> for the selected date range; Realtime (last 30m) appears as a live fallback while GA4 processes new events (24–48h latency) and is never added onto historical totals.
         </div>
       </section>
+      </div> <!-- End #tab-ga4 -->
 
       <!-- ====================================================
-           7. GOOGLE SEARCH CONSOLE (ORGANIC SEARCH)
+           TAB 3: GOOGLE SEARCH CONSOLE (ORGANIC SEARCH)
            ==================================================== -->
+      <div id="tab-gsc" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-gsc">
       <section id="sec-search-console" class="section-block">
         <div class="section-heading-row" style="flex-wrap: wrap; gap: 10px;">
           <h2>
@@ -1787,6 +2172,7 @@
           <strong>Search Console Data Notice:</strong> Metrics above come directly from the Google Search Console Search Analytics API for <code>https://www.anshidck.com/</code>. Search Console data has a standard 2–3 day reporting delay, is not part of the 15-second GA4 realtime poll, and is kept strictly separate from GA4 metrics.
         </div>
       </section>
+      </div> <!-- End #tab-gsc -->
 
     </div>
   </div>
@@ -1853,6 +2239,8 @@
     let gscData = null;
     let gscDailyChartInstance = null;
     let gscInFlight = false;
+    let activeDashboardTab = 'overview';
+    let overviewTrendChartInstance = null;
 
     // Elements
     const authGate = document.getElementById('auth-gate');
@@ -2182,6 +2570,7 @@
 
       // Update conversion cards & diagnostic with live 30m fallback
       renderConversions();
+      renderOverviewSummary();
     }
 
     // ── 2. FETCH ANALYTICS DATA ──────────────────────────────
@@ -2309,6 +2698,8 @@
 
       // 8. Conversions (Historical + Live Fallback, never double-counted)
       renderConversions();
+      renderOverviewTrendChart(data.trends || []);
+      renderOverviewSummary();
 
       // Update date range display
       if (data.period && data.period.label) {
@@ -3276,6 +3667,23 @@ Strategy + Measurement = Sustainable ROI.
     document.addEventListener('DOMContentLoaded', () => {
       init();
 
+      // Main 3-tab switching (Overview | GA4 Analytics | Google Search Console)
+      document.querySelectorAll('#dashboard-tabs .tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.dataset.tab;
+          if (tab) switchDashboardTab(tab);
+        });
+      });
+
+      // Resize charts inside collapsible panels when opened
+      document.querySelectorAll('details.collapse-panel').forEach(panel => {
+        panel.addEventListener('toggle', () => {
+          if (panel.open && channelChartInstance) {
+            requestAnimationFrame(() => channelChartInstance.resize());
+          }
+        });
+      });
+
       // Period filter pills
       document.querySelectorAll('.filter-bar .filter-pills .pill-btn').forEach(btn => {
         btn.addEventListener('click', (e) => {
@@ -3618,6 +4026,162 @@ Strategy + Measurement = Sustainable ROI.
 
       renderGscDailyChart(data.daily || []);
       renderGscTables(data);
+      renderOverviewSummary();
+    }
+
+    function switchDashboardTab(tabName, scrollTargetId) {
+      if (!['overview', 'ga4', 'gsc'].includes(tabName)) return;
+      activeDashboardTab = tabName;
+
+      document.querySelectorAll('#dashboard-tabs .tab-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      });
+
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.toggle('active', panel.id === `tab-${tabName}`);
+      });
+
+      // Resize Chart.js canvases cleanly after tab becomes visible (no duplicate API calls)
+      requestAnimationFrame(() => {
+        if (tabName === 'overview' && overviewTrendChartInstance) overviewTrendChartInstance.resize();
+        if (tabName === 'ga4') {
+          if (trendChartInstance) trendChartInstance.resize();
+          if (hourlyChartInstance) hourlyChartInstance.resize();
+          if (channelChartInstance) channelChartInstance.resize();
+          if (realtimeChartInstance) realtimeChartInstance.resize();
+        }
+        if (tabName === 'gsc' && gscDailyChartInstance) gscDailyChartInstance.resize();
+
+        if (scrollTargetId) {
+          const targetEl = document.getElementById(scrollTargetId);
+          if (targetEl) {
+            targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }
+      });
+    }
+
+    function renderOverviewTrendChart(trends) {
+      const ctx = document.getElementById('overviewTrendChart');
+      if (!ctx) return;
+      if (overviewTrendChartInstance) overviewTrendChartInstance.destroy();
+      if (!trends || trends.length === 0) {
+        ctx.getContext('2d').clearRect(0, 0, ctx.width, ctx.height);
+        return;
+      }
+
+      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      const labels = trends.map(t => {
+        if (t.date && t.date.length === 8) {
+          return `${months[parseInt(t.date.substring(4, 6), 10) - 1]} ${parseInt(t.date.substring(6, 8), 10)}`;
+        }
+        return t.date;
+      });
+      const values = trends.map(t => t.views || 0);
+      const gradient = ctx.getContext('2d').createLinearGradient(0, 0, 0, 190);
+      gradient.addColorStop(0, 'rgba(46, 230, 166, 0.4)');
+      gradient.addColorStop(1, 'rgba(46, 230, 166, 0.0)');
+
+      overviewTrendChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Pageviews',
+            data: values,
+            borderColor: '#2EE6A6',
+            backgroundColor: gradient,
+            fill: true,
+            tension: 0.35,
+            borderWidth: 2,
+            pointRadius: trends.length > 20 ? 1.5 : 3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: '#A8A29E', maxTicksLimit: 7, font: { family: 'Montserrat', size: 10 } } },
+            y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#A8A29E', precision: 0, font: { family: 'Montserrat', size: 10 } } }
+          }
+        }
+      });
+    }
+
+    function renderOverviewSummary() {
+      // 1. Live Visitors
+      if (realtimeData && realtimeData.summary) {
+        const rs = realtimeData.summary;
+        const liveEl = document.getElementById('ov-live-users');
+        const live5El = document.getElementById('ov-live-5m');
+        const live30El = document.getElementById('ov-live-30m');
+        if (liveEl) liveEl.textContent = formatNumber(rs.activeUsersLast30Min || 0);
+        if (live5El) live5El.textContent = `${formatNumber(rs.activeUsersLast5Min || 0)} in 5m`;
+        if (live30El) live30El.textContent = `${formatNumber(rs.pageviewsLast30Min || 0)} views (30m)`;
+      }
+
+      // 2. GA4 Key Metrics & Conversions (never adding realtime to historical)
+      const ov = (analyticsData && analyticsData.overview) ? analyticsData.overview : null;
+      if (ov) {
+        const uEl = document.getElementById('ov-ga-users');
+        const sEl = document.getElementById('ov-ga-sessions');
+        const vEl = document.getElementById('ov-ga-views');
+        const eEl = document.getElementById('ov-ga-engagement');
+        if (uEl) uEl.textContent = formatNumber(ov.activeUsers || 0);
+        if (sEl) sEl.textContent = `${formatNumber(ov.sessions || 0)} sessions`;
+        if (vEl) vEl.textContent = formatNumber(ov.pageviews || 0);
+        if (eEl) eEl.textContent = `${((ov.engagementRate || 0) * 100).toFixed(1)}% eng.`;
+      }
+
+      const conv = (analyticsData && analyticsData.conversions) ? analyticsData.conversions : {};
+      const getHistConv = (field) => {
+        const obj = conv[field];
+        return (obj && typeof obj === 'object') ? (obj.count || 0) : (obj || 0);
+      };
+      const hasHist = Boolean(analyticsData && analyticsData.conversions);
+      const hasRt = Boolean(realtimeData && Array.isArray(realtimeData.events));
+
+      let totalHistConv = 0;
+      let totalLiveConv = 0;
+      const miniMap = [
+        { id: 'ov-c-whatsapp', field: 'whatsapp', ev: 'whatsapp_click' },
+        { id: 'ov-c-email', field: 'email', ev: 'email_click' },
+        { id: 'ov-c-phone', field: 'phone', ev: 'phone_click' },
+        { id: 'ov-c-forms', field: 'formSubmissions', ev: 'form_submit_success' }
+      ];
+      miniMap.forEach(m => {
+        const h = hasHist ? getHistConv(m.field) : 0;
+        const l = hasRt ? getRealtimeEventCount(m.ev) : 0;
+        totalHistConv += h;
+        totalLiveConv += l;
+        const el = document.getElementById(m.id);
+        if (el) {
+          el.innerHTML = `${hasHist ? formatNumber(h) : '—'} <span style="color: var(--accent-color); font-size: 0.72rem;">(${hasRt ? formatNumber(l) : '—'} live)</span>`;
+        }
+      });
+
+      const ovConvHist = document.getElementById('ov-conv-hist');
+      const ovConvLive = document.getElementById('ov-conv-live');
+      if (ovConvHist) ovConvHist.textContent = hasHist ? formatNumber(totalHistConv) : '—';
+      if (ovConvLive) ovConvLive.textContent = hasRt ? `Live (30m): ${formatNumber(totalLiveConv)}` : 'Live (30m): —';
+
+      // 3. Google Search Console Snapshot
+      if (gscData && gscData.summary) {
+        const gs = gscData.summary;
+        const cEl = document.getElementById('ov-gsc-clicks');
+        const iEl = document.getElementById('ov-gsc-impressions');
+        const ctrEl = document.getElementById('ov-gsc-ctr');
+        const posEl = document.getElementById('ov-gsc-position');
+        const pEl = document.getElementById('ov-gsc-period');
+        if (cEl) cEl.textContent = formatNumber(gs.clicks || 0);
+        if (iEl) iEl.textContent = formatNumber(gs.impressions || 0);
+        if (ctrEl) ctrEl.textContent = `${((gs.ctr || 0) * 100).toFixed(2)}%`;
+        if (posEl) posEl.textContent = (gs.position || 0) > 0 ? Number(gs.position).toFixed(1) : '—';
+        if (pEl && gscData.period && gscData.period.label) pEl.textContent = gscData.period.label;
+      }
     }
 
     function renderGscDailyChart(daily) {
