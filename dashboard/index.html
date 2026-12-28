@@ -1605,6 +1605,189 @@
         </div>
       </section>
 
+      <!-- ====================================================
+           7. GOOGLE SEARCH CONSOLE (ORGANIC SEARCH)
+           ==================================================== -->
+      <section id="sec-search-console" class="section-block">
+        <div class="section-heading-row" style="flex-wrap: wrap; gap: 10px;">
+          <h2>
+            <i class="fab fa-google" style="color: var(--accent-color);"></i>
+            Google Search Console
+            <span class="badge-tag accent" id="gsc-site-badge">https://www.anshidck.com/</span>
+          </h2>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <div class="filter-pills" id="gsc-period-pills" style="padding: 2px;">
+              <button type="button" class="pill-btn" data-gsc-period="7d">7 Days</button>
+              <button type="button" class="pill-btn active" data-gsc-period="28d">28 Days</button>
+              <button type="button" class="pill-btn" data-gsc-period="3m">3 Months</button>
+            </div>
+            <span id="gsc-sync-indicator" class="badge-tag accent" style="display: none; font-size: 0.68rem;">
+              <i class="fas fa-spinner fa-spin"></i> Syncing GSC...
+            </span>
+            <span id="gsc-updated-at" style="font-size: 0.74rem; color: var(--text-muted);">Last updated: —</span>
+            <button type="button" id="btn-gsc-refresh" class="btn btn-outline" style="padding: 6px 12px; font-size: 0.76rem;" title="Refresh Google Search Console data">
+              <i class="fas fa-rotate"></i> Refresh
+            </button>
+          </div>
+        </div>
+
+        <!-- Reconnect Google Banner (shown when webmasters.readonly scope is missing) -->
+        <div id="gsc-reauth-banner" class="card" style="display: none; margin-bottom: 1.25rem; border-color: rgba(46, 230, 166, 0.35); background: rgba(46, 230, 166, 0.06);">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;">
+            <div style="display: flex; align-items: flex-start; gap: 12px; flex: 1; min-width: 240px;">
+              <i class="fas fa-key" style="color: var(--accent-color); font-size: 1.15rem; margin-top: 2px;"></i>
+              <div>
+                <div style="font-weight: 700; font-size: 0.9rem; color: #FFF; margin-bottom: 3px;">Google Search Console Permission Required</div>
+                <div id="gsc-reauth-text" style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.5;">
+                  Your current Google session only has GA4 permission. Reconnect your Google account to grant read-only Search Console access (<code>webmasters.readonly</code>). Your GA4 analytics will continue working normally.
+                </div>
+              </div>
+            </div>
+            <a href="/api/auth-start" id="btn-gsc-reauth" class="btn btn-primary" style="white-space: nowrap;">
+              <i class="fab fa-google"></i> Reconnect Google
+            </a>
+          </div>
+        </div>
+
+        <!-- Search Console Error Banner -->
+        <div id="gsc-alert" class="card" style="display: none; margin-bottom: 1.25rem; border-color: rgba(245, 158, 11, 0.35); background: rgba(245, 158, 11, 0.08);">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+            <span id="gsc-alert-text" style="font-size: 0.82rem; color: #FDE68A;">Unable to load Google Search Console data.</span>
+            <button type="button" id="btn-gsc-retry" class="btn btn-outline" style="padding: 5px 12px; font-size: 0.75rem;">
+              <i class="fas fa-rotate"></i> Retry
+            </button>
+          </div>
+        </div>
+
+        <!-- Search Console KPI Cards -->
+        <div class="kpi-grid" style="margin-bottom: 1.5rem;">
+          <div class="card kpi-card">
+            <div class="kpi-label">
+              <span>Total Clicks</span>
+              <i class="fas fa-arrow-pointer"></i>
+            </div>
+            <div class="kpi-value" id="gsc-clicks">—</div>
+            <div class="kpi-sub">
+              <span class="badge-tag accent">Organic</span>
+              <span id="gsc-clicks-sub">Google Search clicks</span>
+            </div>
+          </div>
+
+          <div class="card kpi-card">
+            <div class="kpi-label">
+              <span>Total Impressions</span>
+              <i class="fas fa-eye"></i>
+            </div>
+            <div class="kpi-value" id="gsc-impressions">—</div>
+            <div class="kpi-sub">
+              <span class="badge-tag">Visibility</span>
+              <span id="gsc-impressions-sub">Search appearances</span>
+            </div>
+          </div>
+
+          <div class="card kpi-card">
+            <div class="kpi-label">
+              <span>Average CTR</span>
+              <i class="fas fa-percent"></i>
+            </div>
+            <div class="kpi-value" id="gsc-ctr">—</div>
+            <div class="kpi-sub">
+              <span class="badge-tag">Click-through</span>
+              <span id="gsc-ctr-sub">Clicks / impressions</span>
+            </div>
+          </div>
+
+          <div class="card kpi-card">
+            <div class="kpi-label">
+              <span>Average Position</span>
+              <i class="fas fa-ranking-star"></i>
+            </div>
+            <div class="kpi-value" id="gsc-position">—</div>
+            <div class="kpi-sub">
+              <span class="badge-tag">SERP Rank</span>
+              <span id="gsc-position-sub">Lower is higher rank</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Daily Search Performance Chart -->
+        <div class="card" style="margin-bottom: 1.5rem;">
+          <div class="card-header">
+            <div class="card-title"><i class="fas fa-chart-area"></i> Daily Search Clicks &amp; Impressions</div>
+            <span class="badge-tag" id="gsc-range-pill">Last 28 Days</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="gscDailyChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Top Queries & Top Pages -->
+        <div class="grid-2col" style="margin-bottom: 1.5rem;">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="fas fa-magnifying-glass"></i> Top Search Queries</div>
+              <span class="badge-tag" id="gsc-queries-count">0 queries</span>
+            </div>
+            <div class="table-container" style="max-height: 320px; overflow-y: auto;">
+              <table id="gsc-queries-table">
+                <thead>
+                  <tr><th>Query</th><th>Clicks</th><th>Impr.</th><th>CTR</th><th>Pos</th></tr>
+                </thead>
+                <tbody><tr><td colspan="5" style="text-align:center; color: var(--text-muted);">Loading...</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="fas fa-file-lines"></i> Top Performing Pages</div>
+              <span class="badge-tag" id="gsc-pages-count">0 pages</span>
+            </div>
+            <div class="table-container" style="max-height: 320px; overflow-y: auto;">
+              <table id="gsc-pages-table">
+                <thead>
+                  <tr><th>Page</th><th>Clicks</th><th>Impr.</th><th>CTR</th><th>Pos</th></tr>
+                </thead>
+                <tbody><tr><td colspan="5" style="text-align:center; color: var(--text-muted);">Loading...</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Country & Device Breakdowns -->
+        <div class="grid-2col">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="fas fa-earth-asia"></i> Search Performance by Country</div>
+              <span class="badge-tag">Organic</span>
+            </div>
+            <div class="table-container" style="max-height: 260px; overflow-y: auto;">
+              <table id="gsc-countries-table">
+                <thead>
+                  <tr><th>Country</th><th>Clicks</th><th>Impr.</th><th>CTR</th><th>Pos</th></tr>
+                </thead>
+                <tbody><tr><td colspan="5" style="text-align:center; color: var(--text-muted);">Loading...</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="fas fa-mobile-screen"></i> Search Performance by Device</div>
+              <span class="badge-tag">Share of Clicks</span>
+            </div>
+            <div id="gsc-devices-list" style="display: flex; flex-direction: column; gap: 12px; padding-top: 4px;">
+              <p style="color: var(--text-muted); font-size: 0.8rem; text-align: center;">Loading...</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="intel-note" style="margin-top: 1.25rem;">
+          <i class="fas fa-circle-info" style="color: var(--accent-color); margin-right: 6px;"></i>
+          <strong>Search Console Data Notice:</strong> Metrics above come directly from the Google Search Console Search Analytics API for <code>https://www.anshidck.com/</code>. Search Console data has a standard 2–3 day reporting delay, is not part of the 15-second GA4 realtime poll, and is kept strictly separate from GA4 metrics.
+        </div>
+      </section>
+
     </div>
   </div>
 
@@ -1666,6 +1849,10 @@
     let realtimeCountdown = 15;
     let currentTrendMetric = 'views';
     let currentPageFilter = 'all';
+    let currentGscPeriod = '28d';
+    let gscData = null;
+    let gscDailyChartInstance = null;
+    let gscInFlight = false;
 
     // Elements
     const authGate = document.getElementById('auth-gate');
@@ -1697,6 +1884,17 @@
           loadAnalytics();
           loadRealtime();
           startRealtimePolling();
+
+          if (data.gscSiteUrl) {
+            const gscBadge = document.getElementById('gsc-site-badge');
+            if (gscBadge) gscBadge.textContent = data.gscSiteUrl;
+          }
+          if (data.hasSearchConsoleScope === false) {
+            showGscReauthBanner('Your current Google session only has GA4 permission. Reconnect your Google account to grant read-only Search Console access (webmasters.readonly). Your GA4 analytics will continue working normally.');
+          } else {
+            hideGscReauthBanner();
+            loadSearchConsole();
+          }
         } else {
           stopRealtimePolling();
           authGate.style.display = 'flex';
@@ -3131,13 +3329,34 @@ Strategy + Measurement = Sustainable ROI.
         loadAnalytics({ allowAbort: true });
       });
 
-      // Global Refresh All button (historical + realtime independently)
+      // Global Refresh All button (historical + realtime + Search Console independently)
       const btnRefreshAll = document.getElementById('btn-refresh-all');
       if (btnRefreshAll) {
         btnRefreshAll.addEventListener('click', () => {
           loadAnalytics();
           loadRealtime(true);
+          loadSearchConsole();
         });
+      }
+
+      // Google Search Console period pills, refresh & retry
+      document.querySelectorAll('#gsc-period-pills .pill-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = btn.dataset.gscPeriod;
+          if (!p || p === currentGscPeriod) return;
+          document.querySelectorAll('#gsc-period-pills .pill-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentGscPeriod = p;
+          loadSearchConsole();
+        });
+      });
+      const btnGscRefresh = document.getElementById('btn-gsc-refresh');
+      if (btnGscRefresh) {
+        btnGscRefresh.addEventListener('click', () => loadSearchConsole());
+      }
+      const btnGscRetry = document.getElementById('btn-gsc-retry');
+      if (btnGscRetry) {
+        btnGscRetry.addEventListener('click', () => loadSearchConsole());
       }
 
       // Independent Historical Analytics Refresh button
@@ -3278,6 +3497,286 @@ Strategy + Measurement = Sustainable ROI.
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#039;');
+    }
+
+    // ── GOOGLE SEARCH CONSOLE (INDEPENDENT OF GA4 & REALTIME) ───────────────
+    function setGscLoading(isLoading) {
+      const syncEl = document.getElementById('gsc-sync-indicator');
+      const btn = document.getElementById('btn-gsc-refresh');
+      const icon = btn ? btn.querySelector('i') : null;
+      if (syncEl) syncEl.style.display = isLoading ? 'inline-flex' : 'none';
+      if (btn) btn.disabled = isLoading;
+      if (icon) icon.classList.toggle('fa-spin', isLoading);
+    }
+
+    function showGscAlert(message) {
+      const el = document.getElementById('gsc-alert');
+      const txt = document.getElementById('gsc-alert-text');
+      if (txt) txt.textContent = message;
+      if (el) el.style.display = 'block';
+    }
+
+    function hideGscAlert() {
+      const el = document.getElementById('gsc-alert');
+      if (el) el.style.display = 'none';
+    }
+
+    function showGscReauthBanner(message) {
+      const banner = document.getElementById('gsc-reauth-banner');
+      const txt = document.getElementById('gsc-reauth-text');
+      if (txt && message) txt.textContent = message;
+      if (banner) banner.style.display = 'block';
+    }
+
+    function hideGscReauthBanner() {
+      const banner = document.getElementById('gsc-reauth-banner');
+      if (banner) banner.style.display = 'none';
+    }
+
+    function formatGscPagePath(rawUrl) {
+      if (!rawUrl || typeof rawUrl !== 'string') return '/';
+      try {
+        const u = new URL(rawUrl);
+        return (u.pathname || '/') + (u.search || '');
+      } catch {
+        return rawUrl;
+      }
+    }
+
+    async function loadSearchConsole() {
+      if (gscInFlight) return;
+      gscInFlight = true;
+      setGscLoading(true);
+      hideGscAlert();
+
+      try {
+        const res = await fetch(`/api/search-console?period=${encodeURIComponent(currentGscPeriod)}`);
+        const data = await res.json().catch(() => ({}));
+
+        if (res.status === 401 && data.requiresAuth) {
+          showGscAlert(data.error || 'Session expired. Please sign in again.');
+          return;
+        }
+
+        if (res.status === 403 && data.requiresReauth) {
+          showGscReauthBanner(data.error || 'Google Search Console read-only permission is required. Reconnect your Google account to enable Search Console metrics.');
+          return;
+        }
+
+        if (!res.ok) {
+          showGscAlert(data.error || `Search Console request failed (${res.status}).`);
+          return;
+        }
+
+        hideGscReauthBanner();
+        gscData = data;
+        renderSearchConsole(data);
+      } catch (err) {
+        console.error('Search Console fetch error:', err);
+        showGscAlert('Network error loading Google Search Console data. GA4 analytics remain unaffected.');
+      } finally {
+        gscInFlight = false;
+        setGscLoading(false);
+      }
+    }
+
+    function renderSearchConsole(data) {
+      if (!data) return;
+
+      if (data.siteUrl) {
+        const badge = document.getElementById('gsc-site-badge');
+        if (badge) badge.textContent = data.siteUrl;
+      }
+
+      const periodLabel = (data.period && data.period.label) ? data.period.label : 'Selected Period';
+      const rangePill = document.getElementById('gsc-range-pill');
+      if (rangePill && data.period) {
+        rangePill.textContent = `${periodLabel} (${data.period.startDate} → ${data.period.endDate})`;
+      }
+
+      const updatedEl = document.getElementById('gsc-updated-at');
+      if (updatedEl) {
+        if (data.latestDataDate) {
+          updatedEl.textContent = `Latest data: ${data.latestDataDate}`;
+        } else if (data.fetchedAt && data.fetchedAt.display) {
+          updatedEl.textContent = `Last checked: ${data.fetchedAt.display}`;
+        }
+      }
+
+      if (Array.isArray(data.warnings) && data.warnings.length > 0) {
+        const names = data.warnings.map(w => w.report).join(', ');
+        showGscAlert(`Partial Search Console data unavailable (${names}).`);
+      } else {
+        hideGscAlert();
+      }
+
+      const s = data.summary || {};
+      document.getElementById('gsc-clicks').textContent = formatNumber(s.clicks || 0);
+      document.getElementById('gsc-impressions').textContent = formatNumber(s.impressions || 0);
+      document.getElementById('gsc-ctr').textContent = `${((s.ctr || 0) * 100).toFixed(2)}%`;
+      document.getElementById('gsc-position').textContent = (s.position || 0) > 0 ? Number(s.position).toFixed(1) : '—';
+
+      renderGscDailyChart(data.daily || []);
+      renderGscTables(data);
+    }
+
+    function renderGscDailyChart(daily) {
+      const ctx = document.getElementById('gscDailyChart');
+      if (!ctx) return;
+      if (gscDailyChartInstance) gscDailyChartInstance.destroy();
+
+      const labels = daily.map(d => d.date.slice(5));
+      const clicks = daily.map(d => d.clicks);
+      const impressions = daily.map(d => d.impressions);
+
+      gscDailyChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Clicks',
+              data: clicks,
+              borderColor: '#2EE6A6',
+              backgroundColor: 'rgba(46, 230, 166, 0.14)',
+              borderWidth: 2,
+              tension: 0.32,
+              fill: true,
+              yAxisID: 'y'
+            },
+            {
+              label: 'Impressions',
+              data: impressions,
+              borderColor: '#38BDF8',
+              backgroundColor: 'rgba(56, 189, 248, 0.08)',
+              borderWidth: 2,
+              tension: 0.32,
+              fill: false,
+              yAxisID: 'y1'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              labels: { color: '#D6D3D1', font: { family: 'Montserrat', size: 11 } }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: '#A8A29E', maxTicksLimit: 10, font: { family: 'Montserrat', size: 10 } }
+            },
+            y: {
+              type: 'linear',
+              position: 'left',
+              beginAtZero: true,
+              title: { display: true, text: 'Clicks', color: '#2EE6A6', font: { family: 'Montserrat', size: 10 } },
+              grid: { color: 'rgba(255,255,255,0.04)' },
+              ticks: { color: '#A8A29E', precision: 0, font: { family: 'Montserrat', size: 10 } }
+            },
+            y1: {
+              type: 'linear',
+              position: 'right',
+              beginAtZero: true,
+              title: { display: true, text: 'Impressions', color: '#38BDF8', font: { family: 'Montserrat', size: 10 } },
+              grid: { drawOnChartArea: false },
+              ticks: { color: '#A8A29E', precision: 0, font: { family: 'Montserrat', size: 10 } }
+            }
+          }
+        }
+      });
+    }
+
+    function renderGscTables(data) {
+      const queries = data.queries || [];
+      const qCount = document.getElementById('gsc-queries-count');
+      if (qCount) qCount.textContent = `${queries.length} queries`;
+
+      const qBody = document.querySelector('#gsc-queries-table tbody');
+      if (qBody) {
+        qBody.innerHTML = queries.length === 0
+          ? '<tr><td colspan="5" style="text-align:center; color: var(--text-muted);">No search query data available for this period.</td></tr>'
+          : queries.map(q => `
+              <tr>
+                <td class="page-title-cell" title="${escapeHtml(q.query)}">${escapeHtml(q.query)}</td>
+                <td><strong>${formatNumber(q.clicks)}</strong></td>
+                <td>${formatNumber(q.impressions)}</td>
+                <td>${(q.ctr * 100).toFixed(1)}%</td>
+                <td>${q.position > 0 ? q.position.toFixed(1) : '—'}</td>
+              </tr>
+            `).join('');
+      }
+
+      const pages = data.pages || [];
+      const pCount = document.getElementById('gsc-pages-count');
+      if (pCount) pCount.textContent = `${pages.length} pages`;
+
+      const pBody = document.querySelector('#gsc-pages-table tbody');
+      if (pBody) {
+        pBody.innerHTML = pages.length === 0
+          ? '<tr><td colspan="5" style="text-align:center; color: var(--text-muted);">No page performance data available for this period.</td></tr>'
+          : pages.map(p => {
+              const shortPath = formatGscPagePath(p.page);
+              return `
+                <tr>
+                  <td class="page-title-cell" title="${escapeHtml(p.page)}">${escapeHtml(shortPath)}</td>
+                  <td><strong>${formatNumber(p.clicks)}</strong></td>
+                  <td>${formatNumber(p.impressions)}</td>
+                  <td>${(p.ctr * 100).toFixed(1)}%</td>
+                  <td>${p.position > 0 ? p.position.toFixed(1) : '—'}</td>
+                </tr>
+              `;
+            }).join('');
+      }
+
+      const countries = data.countries || [];
+      const cBody = document.querySelector('#gsc-countries-table tbody');
+      if (cBody) {
+        cBody.innerHTML = countries.length === 0
+          ? '<tr><td colspan="5" style="text-align:center; color: var(--text-muted);">No country data available for this period.</td></tr>'
+          : countries.map(c => `
+              <tr>
+                <td><strong>${escapeHtml(c.country)}</strong></td>
+                <td><strong>${formatNumber(c.clicks)}</strong></td>
+                <td>${formatNumber(c.impressions)}</td>
+                <td>${(c.ctr * 100).toFixed(1)}%</td>
+                <td>${c.position > 0 ? c.position.toFixed(1) : '—'}</td>
+              </tr>
+            `).join('');
+      }
+
+      const devices = data.devices || [];
+      const devList = document.getElementById('gsc-devices-list');
+      if (devList) {
+        if (devices.length === 0) {
+          devList.innerHTML = '<p style="color:var(--text-muted); font-size:0.8rem; text-align:center;">No device data available for this period.</p>';
+        } else {
+          const totalClicks = devices.reduce((sum, d) => sum + d.clicks, 0);
+          const totalImpr = devices.reduce((sum, d) => sum + d.impressions, 0) || 1;
+          devList.innerHTML = devices.map(d => {
+            const share = totalClicks > 0
+              ? ((d.clicks / totalClicks) * 100).toFixed(0)
+              : ((d.impressions / totalImpr) * 100).toFixed(0);
+            return `
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:0.8rem; margin-bottom:4px; gap:8px;">
+                  <span><strong>${escapeHtml(capitalize(d.device))}</strong></span>
+                  <span style="color: var(--text-secondary);">
+                    <strong style="color:#FFF;">${formatNumber(d.clicks)}</strong> clicks · ${formatNumber(d.impressions)} impr · Pos ${d.position > 0 ? d.position.toFixed(1) : '—'} (${share}%)
+                  </span>
+                </div>
+                <div style="width:100%; height:7px; background:rgba(255,255,255,0.06); border-radius:4px; overflow:hidden;">
+                  <div style="width:${share}%; height:100%; background:var(--accent-color); border-radius:4px;"></div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
     }
   </script>
 </body>

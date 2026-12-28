@@ -142,16 +142,21 @@ const SESSION_TTL_MS = SESSION_TTL_SECONDS * 1000;
  * Creates a structured session payload with explicit issuance and expiry timestamps.
  * @param {string} token        Google refresh token
  * @param {number} [customTtlMs] Optional custom TTL in ms
- * @returns {{ token: string, iat: number, exp: number }}
+ * @param {string} [scope]      Space-separated OAuth scopes granted
+ * @returns {{ token: string, iat: number, exp: number, scope?: string }}
  */
-function createSessionPayload(token, customTtlMs) {
+function createSessionPayload(token, customTtlMs, scope) {
   const now = Date.now();
   const ttl = typeof customTtlMs === 'number' ? customTtlMs : SESSION_TTL_MS;
-  return {
+  const payload = {
     token,
     iat: now,
     exp: now + ttl
   };
+  if (typeof scope === 'string' && scope.trim()) {
+    payload.scope = scope.trim();
+  }
+  return payload;
 }
 
 /**

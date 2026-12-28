@@ -192,7 +192,7 @@ module.exports = async function handler(req, res) {
   // ── F1: Encrypt structured session payload with AES-256-GCM ───────────────
   let encryptedToken;
   try {
-    const sessionPayload = createSessionPayload(tokenData.refresh_token);
+    const sessionPayload = createSessionPayload(tokenData.refresh_token, undefined, tokenData.scope);
     encryptedToken = encryptSession(sessionPayload, encKey);
   } catch (err) {
     console.error('[auth-callback] Encryption failure during session creation.');

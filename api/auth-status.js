@@ -81,11 +81,21 @@ module.exports = async function handler(req, res) {
       });
     }
 
+    const grantedScopes = typeof session.scope === 'string'
+      ? session.scope.split(/\s+/).filter(Boolean)
+      : [];
+    const hasSearchConsoleScope = grantedScopes.includes(
+      'https://www.googleapis.com/auth/webmasters.readonly'
+    );
+    const gscSiteUrl = (process.env.GSC_SITE_URL || 'https://www.anshidck.com/').trim();
+
     return res.status(200).json({
       authenticated: true,
       configured: true,
       hasPropertyId: isPropertyConfigured,
       propertyId: isPropertyConfigured ? propertyId : null,
+      hasSearchConsoleScope,
+      gscSiteUrl,
       expiresAt: session.exp || null
     });
   } catch (err) {

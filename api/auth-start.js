@@ -19,8 +19,11 @@
 const crypto                      = require('crypto');
 const { hmac256, parseKeyBuffer } = require('./_crypto');
 
-// GA4 read-only scope — the minimum required for the GA4 Data API
-const OAUTH_SCOPES = 'https://www.googleapis.com/auth/analytics.readonly';
+// GA4 + Search Console read-only scopes — minimum required for GA4 Data API and Search Console API
+const OAUTH_SCOPES = [
+  'https://www.googleapis.com/auth/analytics.readonly',
+  'https://www.googleapis.com/auth/webmasters.readonly'
+].join(' ');
 
 /**
  * Serialise a Set-Cookie header string.

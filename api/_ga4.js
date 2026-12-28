@@ -111,11 +111,11 @@ async function fetchAccessToken(refreshToken, clientId, clientSecret) {
 
 /**
  * Authenticate an incoming dashboard API request via the encrypted ga_session cookie
- * and obtain a fresh GA4 access token server-side.
+ * and obtain a fresh Google OAuth access token server-side.
  *
  * Returns null if it has already written an HTTP error response.
  */
-async function authenticateAnalyticsRequest(req, res, allowedMethods = ['GET']) {
+async function authenticateGoogleSession(req, res, allowedMethods = ['GET']) {
   if (!allowedMethods.includes(req.method)) {
     res.setHeader('Allow', allowedMethods.join(', '));
     res.status(405).json({ error: 'Method not allowed.' });
@@ -127,7 +127,6 @@ async function authenticateAnalyticsRequest(req, res, allowedMethods = ['GET']) 
   const encKey = process.env.TOKEN_ENCRYPTION_KEY;
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
-  const propertyId = process.env.GA4_PROPERTY_ID;
 
   if (!encKey || !clientId || !clientSecret) {
     res.status(500).json({
@@ -172,6 +171,35 @@ async function authenticateAnalyticsRequest(req, res, allowedMethods = ['GET']) 
     return null;
   }
 
+  let accessToken;
+  try {
+    accessToken = await fetchAccessToken(refreshToken, clientId, clientSecret);
+  } catch (err) {
+    console.error('[oauth] Access token renewal failed:', err.message);
+    res.status(401).json({
+      error: 'Google authorization expired or revoked. Please reconnect.',
+      requiresAuth: true
+    });
+    return null;
+  }
+
+  return {
+    accessToken,
+    scope: typeof session.scope === 'string' ? session.scope : ''
+  };
+}
+
+/**
+ * Authenticate an incoming GA4 dashboard API request via the encrypted ga_session cookie,
+ * validate GA4_PROPERTY_ID, and obtain a fresh access token server-side.
+ *
+ * Returns null if it has already written an HTTP error response.
+ */
+async function authenticateAnalyticsRequest(req, res, allowedMethods = ['GET']) {
+  const auth = await authenticateGoogleSession(req, res, allowedMethods);
+  if (!auth) return null;
+
+  const propertyId = process.env.GA4_PROPERTY_ID;
   const isPropertyConfigured = Boolean(
     propertyId &&
     !propertyId.startsWith('REPLACE_WITH') &&
@@ -188,21 +216,9 @@ async function authenticateAnalyticsRequest(req, res, allowedMethods = ['GET']) 
     return null;
   }
 
-  let accessToken;
-  try {
-    accessToken = await fetchAccessToken(refreshToken, clientId, clientSecret);
-  } catch (err) {
-    console.error('[ga4] Access token renewal failed:', err.message);
-    res.status(401).json({
-      error: 'Google authorization expired or revoked. Please reconnect.',
-      requiresAuth: true
-    });
-    return null;
-  }
-
   return {
     propertyId: propertyId.trim(),
-    accessToken
+    accessToken: auth.accessToken
   };
 }
 
@@ -301,6 +317,7 @@ module.exports = {
   IST_TIMEZONE,
   parseCookies,
   formatIST,
+  authenticateGoogleSession,
   authenticateAnalyticsRequest,
   runGA4Report,
   runGA4RealtimeReport,
