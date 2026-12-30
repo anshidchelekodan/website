@@ -1593,6 +1593,464 @@
     .st-icon { width: 30px; font-size: 1.4rem; }
     .st-text { padding: 0 10px; }
 }
+
+/* Scratch-Card Reward — Strict Existing Theme Tokens Only */
+.qb-inline-alert {
+    margin: 0 0 18px 0;
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--glass-border);
+    background: rgba(17, 17, 17, 0.72);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: var(--text-primary);
+    font-family: var(--font-main, 'Montserrat', sans-serif);
+    font-size: 0.88rem;
+    line-height: 1.5;
+    display: none;
+}
+.qb-inline-alert.is-visible {
+    display: block;
+}
+.qb-inline-alert.is-accent {
+    border-color: rgba(98, 255, 176, 0.35);
+    box-shadow: 0 0 18px rgba(98, 255, 176, 0.08);
+}
+
+.qb-reward-banner {
+    display: none;
+    margin-bottom: 22px;
+    padding: 16px 20px;
+    border-radius: 16px;
+    background: rgba(17, 17, 17, 0.68);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--shadow-soft), 0 0 24px rgba(98, 255, 176, 0.08);
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+.qb-reward-banner.is-visible {
+    display: flex;
+}
+.qb-reward-banner-main {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    text-align: left;
+}
+.qb-reward-banner-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent-color);
+}
+.qb-reward-banner-text {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+.qb-reward-banner-sub {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+}
+.qb-reward-banner-metrics {
+    display: flex;
+    gap: 18px;
+    align-items: baseline;
+    flex-wrap: wrap;
+}
+.qb-metric-col {
+    display: flex;
+    flex-direction: column;
+    text-align: right;
+}
+.qb-metric-col span:first-child {
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+}
+.qb-metric-col strong {
+    font-size: 0.95rem;
+    color: var(--text-primary);
+}
+.qb-metric-col.is-final strong {
+    color: var(--accent-color);
+    font-size: 1.05rem;
+}
+
+.qb-link-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    font-family: var(--font-main, 'Montserrat', sans-serif);
+    font-size: 0.84rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    cursor: pointer;
+    padding: 6px 4px;
+    transition: color 0.25s ease;
+}
+.qb-link-btn:hover,
+.qb-link-btn:focus-visible {
+    color: var(--accent-color);
+    outline: none;
+}
+
+.qb-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(5, 5, 5, 0.78);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.28s ease, visibility 0.28s ease;
+}
+.qb-modal-backdrop.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.qb-scratch-modal {
+    width: 100%;
+    max-width: 480px;
+    border-radius: 24px;
+    padding: 32px 28px;
+    background: rgba(17, 17, 17, 0.76);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--shadow-soft), 0 0 42px rgba(98, 255, 176, 0.12);
+    font-family: var(--font-main, 'Montserrat', sans-serif);
+    color: var(--text-primary);
+    transform: translateY(14px) scale(0.98);
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    position: relative;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+}
+.qb-modal-backdrop.is-open .qb-scratch-modal {
+    transform: translateY(0) scale(1);
+}
+
+.qb-modal-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+.qb-modal-eyebrow {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent-color);
+    margin-bottom: 6px;
+}
+.qb-modal-title {
+    margin: 0;
+    font-family: var(--font-heading, 'Montserrat', sans-serif);
+    font-size: 1.55rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--text-primary);
+}
+.qb-modal-subtitle {
+    margin: 8px 0 0 0;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: var(--text-secondary);
+}
+.qb-modal-close {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    border: 1px solid var(--border-subtle);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--text-secondary);
+    font-family: var(--font-main, 'Montserrat', sans-serif);
+    font-size: 1.1rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+}
+.qb-modal-close:hover,
+.qb-modal-close:focus-visible {
+    border-color: var(--glass-border);
+    color: var(--text-primary);
+    background: rgba(98, 255, 176, 0.08);
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+}
+
+.qb-scratch-stage {
+    position: relative;
+    width: 100%;
+    min-height: 168px;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid var(--glass-border);
+    background: rgba(5, 5, 5, 0.72);
+    box-shadow: inset 0 0 28px rgba(98, 255, 176, 0.06);
+    margin-bottom: 18px;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.qb-reward-reveal {
+    position: relative;
+    z-index: 1;
+    min-height: 168px;
+    padding: 26px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    opacity: 0.92;
+    transform: scale(0.98);
+    transition: opacity 0.4s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.qb-scratch-stage.is-revealed .qb-reward-reveal {
+    opacity: 1;
+    transform: scale(1);
+}
+.qb-reward-value {
+    font-family: var(--font-heading, 'Montserrat', sans-serif);
+    font-size: 1.85rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--accent-color);
+    margin-bottom: 6px;
+}
+.qb-reward-desc {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+}
+.qb-reward-meta {
+    font-size: 0.74rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+}
+
+.qb-scratch-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    cursor: crosshair;
+    touch-action: none;
+    transition: opacity 0.45s ease;
+}
+.qb-scratch-stage.is-revealed .qb-scratch-canvas {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.qb-scratch-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+.qb-scratch-hint {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+}
+.qb-reveal-a11y-btn {
+    background: rgba(17, 17, 17, 0.7);
+    border: 1px solid var(--glass-border);
+    color: var(--text-primary);
+    border-radius: 50px;
+    padding: 7px 14px;
+    font-family: var(--font-main, 'Montserrat', sans-serif);
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+    white-space: nowrap;
+}
+.qb-reveal-a11y-btn:hover,
+.qb-reveal-a11y-btn:focus-visible {
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+    box-shadow: 0 0 14px rgba(98, 255, 176, 0.16);
+    outline: none;
+}
+
+.qb-summary-box {
+    border-radius: 16px;
+    border: 1px solid var(--border-subtle);
+    background: rgba(5, 5, 5, 0.52);
+    padding: 16px 18px;
+    margin-bottom: 18px;
+    display: none;
+}
+.qb-summary-box.is-visible {
+    display: block;
+}
+.qb-summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding: 6px 0;
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+}
+.qb-summary-row strong {
+    color: var(--text-primary);
+    font-weight: 600;
+}
+.qb-summary-row.is-discount strong {
+    color: var(--accent-color);
+}
+.qb-summary-row.is-total {
+    margin-top: 6px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-subtle);
+    font-size: 0.98rem;
+    color: var(--text-primary);
+}
+.qb-summary-row.is-total strong {
+    font-size: 1.18rem;
+    font-weight: 800;
+    color: var(--accent-color);
+}
+
+.qb-fine-print {
+    margin: 0 0 20px 0;
+    font-size: 0.76rem;
+    line-height: 1.5;
+    color: var(--text-secondary);
+}
+
+.qb-modal-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.qb-modal-actions .btn-wizard {
+    width: 100%;
+    text-align: center;
+}
+.qb-modal-actions .btn-wizard:focus-visible,
+.btn-wizard:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+}
+
+.qb-state-message {
+    padding: 22px 18px;
+    text-align: center;
+    border-radius: 16px;
+    border: 1px solid var(--border-subtle);
+    background: rgba(5, 5, 5, 0.55);
+    margin-bottom: 18px;
+}
+.qb-state-message p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    line-height: 1.55;
+}
+.qb-state-message strong {
+    display: block;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+    font-size: 0.98rem;
+}
+
+.review-summary-divider {
+    border-top: 1px solid var(--border-subtle);
+    margin-top: 12px;
+    padding-top: 14px;
+}
+.review-item.is-discount .review-val,
+.review-item.is-final .review-val {
+    color: var(--accent-color);
+}
+.review-item.is-final .review-title,
+.review-item.is-final .review-val {
+    font-weight: 800;
+    font-size: 1.05rem;
+}
+.review-note {
+    margin-top: 14px;
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: var(--text-secondary);
+}
+
+.wizard-total-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+}
+.wizard-total-original {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-decoration: line-through;
+    display: none;
+}
+.wizard-total-original.is-visible {
+    display: block;
+}
+
+@media (max-width: 520px) {
+    .qb-scratch-modal {
+        padding: 24px 18px;
+        border-radius: 20px;
+    }
+    .qb-modal-title {
+        font-size: 1.32rem;
+    }
+    .qb-reward-value {
+        font-size: 1.5rem;
+    }
+    .qb-reward-banner-metrics {
+        width: 100%;
+        justify-content: space-between;
+    }
+    .qb-metric-col {
+        text-align: left;
+    }
+    .wizard-footer {
+        flex-wrap: wrap;
+        gap: 14px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .qb-modal-backdrop,
+    .qb-scratch-modal,
+    .qb-reward-reveal,
+    .qb-scratch-canvas {
+        transition-duration: 0.01ms !important;
+    }
+}
 </style>
 
 <div class="wizard-container">
@@ -1763,30 +2221,33 @@
 
     <!-- STEP 3: DETAILS -->
     <div class="wizard-step" id="wiz-step-3">
-        <h2 style="font-size:1.8rem; color:#fff; margin-bottom:25px; font-family: var(--font-heading, 'Montserrat', sans-serif);">Project Details</h2>
+        <h2 style="font-size:1.8rem; color:#fff; margin-bottom:20px; font-family: var(--font-heading, 'Montserrat', sans-serif);">Project Details</h2>
+        <div class="qb-reward-banner" id="qb-step3-banner" aria-live="polite"></div>
+        <div class="qb-inline-alert" id="qb-step3-alert" role="alert"></div>
         <div class="wiz-grid">
             <div class="form-group">
                 <label for="w_name">Full Name *</label>
-                <input type="text" id="w_name" class="form-control" placeholder="John Doe">
+                <input type="text" id="w_name" class="form-control" placeholder="John Doe" autocomplete="name">
             </div>
             <div class="form-group">
                 <label for="w_phone">Phone Number *</label>
-                <input type="tel" id="w_phone" class="form-control" placeholder="+91 9876543210">
+                <input type="tel" id="w_phone" class="form-control" placeholder="+91 9876543210" autocomplete="tel">
             </div>
             <div class="form-group">
                 <label for="w_email">Email Address *</label>
-                <input type="email" id="w_email" class="form-control" placeholder="john@example.com">
+                <input type="email" id="w_email" class="form-control" placeholder="john@example.com" autocomplete="email">
             </div>
             <div class="form-group">
                 <label for="w_company">Company / Website</label>
-                <input type="text" id="w_company" class="form-control" placeholder="Your Business">
+                <input type="text" id="w_company" class="form-control" placeholder="Your Business" autocomplete="organization">
             </div>
         </div>
     </div>
 
     <!-- STEP 4: REVIEW -->
     <div class="wizard-step" id="wiz-step-4">
-        <h2 style="font-size:1.8rem; color:#fff; margin-bottom:25px; font-family: var(--font-heading, 'Montserrat', sans-serif);">Review Estimate</h2>
+        <h2 style="font-size:1.8rem; color:#fff; margin-bottom:20px; font-family: var(--font-heading, 'Montserrat', sans-serif);">Review Estimate</h2>
+        <div class="qb-inline-alert" id="qb-step4-alert" role="alert"></div>
         <div style="background:rgba(0,0,0,0.3); border-radius:16px; padding:25px; border:1px solid rgba(255,255,255,0.05);" id="wiz-review-box">
             <!-- Populated via JS -->
         </div>
@@ -1798,16 +2259,64 @@
             <i class="fas fa-check"></i>
         </div>
         <h2 style="font-size:2rem; color:#fff; margin-bottom:15px; font-family: var(--font-heading, 'Montserrat', sans-serif);">Request Received!</h2>
-        <p style="color:var(--text-secondary); max-width:400px; margin:0 auto;">Thank you! Your custom proposal request has been sent successfully. We will get back to you shortly.</p>
+        <p style="color:var(--text-secondary); max-width:460px; margin:0 auto;">Thank you! Your custom proposal request has been sent successfully. We will get back to you shortly.</p>
+        <div id="qb-success-summary" class="qb-summary-box" style="max-width:440px; margin:24px auto 0 auto; text-align:left;"></div>
     </div>
 
     <div class="wizard-footer" id="wiz-footer">
-        <div class="wizard-total">
-            Est. <span id="wiz-total-val">₹0</span>
+        <div class="wizard-total-stack">
+            <span class="wizard-total-original" id="wiz-total-orig"></span>
+            <div class="wizard-total">
+                Est. <span id="wiz-total-val">₹0</span>
+            </div>
         </div>
-        <div style="display:flex; gap:10px;">
-            <button class="btn-wizard btn-wizard-outline" id="wiz-prev" style="display:none;" onclick="wPrev()">Back</button>
-            <button class="btn-wizard btn-wizard-primary" id="wiz-next" onclick="wNext()">Continue</button>
+        <div style="display:flex; gap:10px; align-items:center;">
+            <button type="button" class="btn-wizard btn-wizard-outline" id="wiz-prev" style="display:none;" onclick="wPrev()">Back</button>
+            <button type="button" class="btn-wizard btn-wizard-primary" id="wiz-next" onclick="wNext()">Continue</button>
+        </div>
+    </div>
+</div>
+
+<!-- Scratch-Card Reward Modal (Strict minimal glassmorphism — no icons/emojis/decorations) -->
+<div class="qb-modal-backdrop" id="qb-reward-modal" role="dialog" aria-modal="true" aria-labelledby="qb-reward-heading" aria-hidden="true">
+    <div class="qb-scratch-modal" id="qb-scratch-dialog">
+        <div class="qb-modal-top">
+            <div>
+                <div class="qb-modal-eyebrow">Quote Estimate Ready</div>
+                <h3 class="qb-modal-title" id="qb-reward-heading">A little reward for you.</h3>
+                <p class="qb-modal-subtitle" id="qb-reward-subtitle">Scratch the card below to reveal your reward for this quote session.</p>
+            </div>
+            <button type="button" class="qb-modal-close" id="qb-modal-close" aria-label="Close reward card">&times;</button>
+        </div>
+
+        <div id="qb-live-status" class="visually-hidden" aria-live="polite"></div>
+
+        <div id="qb-state-box" class="qb-state-message" style="display:none;"></div>
+
+        <div id="qb-scratch-wrap">
+            <div class="qb-scratch-stage" id="qb-scratch-stage">
+                <div class="qb-reward-reveal" id="qb-reward-reveal" aria-hidden="true">
+                    <div class="qb-reward-value" id="qb-reward-value"></div>
+                    <div class="qb-reward-desc" id="qb-reward-desc"></div>
+                    <div class="qb-reward-meta" id="qb-reward-meta"></div>
+                </div>
+                <canvas class="qb-scratch-canvas" id="qb-scratch-canvas" aria-hidden="true"></canvas>
+            </div>
+
+            <div class="qb-scratch-controls" id="qb-scratch-controls">
+                <span class="qb-scratch-hint">Drag across the surface to reveal</span>
+                <button type="button" class="qb-reveal-a11y-btn" id="qb-reveal-btn">Reveal reward</button>
+            </div>
+        </div>
+
+        <div class="qb-summary-box" id="qb-modal-summary"></div>
+
+        <p class="qb-fine-print" id="qb-modal-fineprint">Percentage discounts apply to eligible service fees only. Advertising spend and third-party pass-through expenses are excluded. One reward per quote session; valid for 7 days. Cannot be stacked.</p>
+
+        <div class="qb-modal-actions">
+            <button type="button" class="btn-wizard btn-wizard-primary" id="qb-modal-continue" style="display:none;">Continue to Enquiry</button>
+            <button type="button" class="btn-wizard btn-wizard-outline" id="qb-modal-skip">Continue without scratching</button>
+            <button type="button" class="btn-wizard btn-wizard-outline" id="qb-modal-retry" style="display:none;">Try again</button>
         </div>
     </div>
 </div>
@@ -1824,6 +2333,14 @@ const wPrices = {
     social: { Starter: 11999, Growth: 19999, Premium: 'Custom' },
     video: { Starter: 9999, Growth: 24999, Premium: 'Custom' }
 };
+const wServiceNames = {
+    seo: 'SEO',
+    meta: 'Meta Ads',
+    google: 'Google Ads',
+    web: 'Web Design',
+    social: 'Social Media',
+    video: 'Video Production'
+};
 
 let wSelections = {
     seo: { sel: false, plan: 'Starter' },
@@ -1834,219 +2351,986 @@ let wSelections = {
     video: { sel: false, plan: 'Starter' }
 };
 
+// Reward & Submission Session State (authoritative truth always lives server-side)
+const QB_SESSION_KEY = 'anshidck_qb_session_id';
+const QB_SUBMISSION_KEY = 'anshidck_qb_submission_id';
+
+function qbGenerateUuidV4() {
+    if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+        return window.crypto.randomUUID().toLowerCase();
+    }
+    const bytes = new Uint8Array(16);
+    window.crypto.getRandomValues(bytes);
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    const hex = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+    return `${hex.slice(0,8)}-${hex.slice(8,12)}-${hex.slice(12,16)}-${hex.slice(16,20)}-${hex.slice(20)}`;
+}
+
+function qbLoadOrCreateId(storageKey) {
+    try {
+        const existing = localStorage.getItem(storageKey);
+        if (existing && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(existing)) {
+            return existing.toLowerCase();
+        }
+    } catch (e) {}
+    const fresh = qbGenerateUuidV4();
+    try { localStorage.setItem(storageKey, fresh); } catch (e) {}
+    return fresh;
+}
+
+const qbState = {
+    quoteSessionId: qbLoadOrCreateId(QB_SESSION_KEY),
+    submissionId: qbLoadOrCreateId(QB_SUBMISSION_KEY),
+    reward: null,
+    rewardToken: '',
+    applyReward: false,
+    isGenerating: false,
+    isScratchSaving: false,
+    isSubmitting: false,
+    isScratchedLocal: false,
+    scratchInitialized: false,
+    lastFocusedEl: null,
+    errorMessage: ''
+};
+
+function qbFormatINR(num) {
+    return '₹' + Math.round(Number(num) || 0).toLocaleString('en-IN');
+}
+
+function qbFormatDate(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function qbComputeEstimate() {
+    let original = 0;
+    let hasCustom = false;
+    let selectedCount = 0;
+    Object.keys(wSelections).forEach(k => {
+        if (wSelections[k].sel) {
+            selectedCount++;
+            const p = wPrices[k][wSelections[k].plan];
+            if (p === 'Custom') hasCustom = true;
+            else original += p;
+        }
+    });
+
+    const activeReward =
+        qbState.applyReward &&
+        qbState.reward &&
+        qbState.reward.scratched &&
+        !qbState.reward.expired &&
+        !qbState.reward.redeemed
+            ? qbState.reward
+            : null;
+
+    let discountPct = 0;
+    let discountAmount = 0;
+    if (activeReward && Number(activeReward.discountPercent) > 0) {
+        discountPct = Math.min(Number(activeReward.discountPercent), 5);
+        discountAmount = original > 0 ? Math.min(Math.round((original * discountPct) / 100), Math.floor((original * 5) / 100)) : 0;
+    }
+
+    const finalAmount = Math.max(0, original - discountAmount);
+    return { original, hasCustom, selectedCount, discountPct, discountAmount, finalAmount, activeReward };
+}
+
+function qbAnnounce(msg) {
+    const el = document.getElementById('qb-live-status');
+    if (el) el.textContent = msg;
+}
+
+function qbShowAlert(id, msg, isAccent) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (!msg) {
+        el.textContent = '';
+        el.classList.remove('is-visible', 'is-accent');
+        return;
+    }
+    el.textContent = msg;
+    el.classList.add('is-visible');
+    if (isAccent) el.classList.add('is-accent');
+    else el.classList.remove('is-accent');
+}
+
+function qbEscapeHtml(str) {
+    return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
 function wToggle(serv) {
     wSelections[serv].sel = !wSelections[serv].sel;
     const btn = document.querySelector(`[data-serv="${serv}"]`);
-    if(btn) btn.classList.toggle('selected');
+    if (btn) btn.classList.toggle('selected');
     wCalc();
 }
 
 function wRemove(serv) {
     wSelections[serv].sel = false;
     const btn = document.querySelector(`[data-serv="${serv}"]`);
-    if(btn) btn.classList.remove('selected');
+    if (btn) btn.classList.remove('selected');
     wCalc();
     wUpdateUI();
 }
 
 function wPlan(serv, planName) {
     wSelections[serv].plan = planName;
-    const panel = document.getElementById('conf-'+serv);
-    panel.querySelectorAll('.plan-btn').forEach(b => {
-        b.classList.remove('active');
-        if(b.innerText.includes(planName)) b.classList.add('active');
-    });
+    const panel = document.getElementById('conf-' + serv);
+    if (panel) {
+        panel.querySelectorAll('.plan-btn').forEach(b => {
+            b.classList.remove('active');
+            const handler = b.getAttribute('onclick') || '';
+            if (handler.includes("'" + planName + "'")) b.classList.add('active');
+        });
+    }
     wCalc();
 }
 
 function wCalc() {
-    let total = 0;
-    let hasCustom = false;
-    
-    Object.keys(wSelections).forEach(k => {
-        if(wSelections[k].sel) {
-            const p = wPrices[k][wSelections[k].plan];
-            if(p === 'Custom') hasCustom = true;
-            else total += p;
-        }
-    });
-    
-    
+    const est = qbComputeEstimate();
     const tv = document.getElementById('wiz-total-val');
+    const to = document.getElementById('wiz-total-orig');
     const lcv = document.getElementById('wiz-live-cart-total-val');
-    
-    let totalStr = '';
-    if(total === 0 && !hasCustom) {
-        totalStr = '₹0';
-    } else {
-        totalStr = '₹' + total.toLocaleString() + (hasCustom ? ' +' : '');
+
+    const origStr = est.original === 0 && !est.hasCustom
+        ? '₹0'
+        : qbFormatINR(est.original) + (est.hasCustom ? ' +' : '');
+    const finalStr = est.finalAmount === 0 && !est.hasCustom
+        ? '₹0'
+        : qbFormatINR(est.finalAmount) + (est.hasCustom ? ' +' : '');
+
+    if (tv) tv.innerText = finalStr;
+    if (lcv) lcv.innerText = finalStr;
+    if (to) {
+        if (est.discountAmount > 0) {
+            to.innerText = 'Original ' + origStr;
+            to.classList.add('is-visible');
+        } else {
+            to.innerText = '';
+            to.classList.remove('is-visible');
+        }
     }
-    if(tv) tv.innerText = totalStr;
-    if(lcv) lcv.innerText = totalStr;
-    
+
     // Build cart HTML
     let cartHtml = '';
-    const names = {seo:'SEO', meta:'Meta Ads', google:'Google Ads', web:'Web Design', social:'Social Media', video:'Video Production'};
     Object.keys(wSelections).forEach(k => {
-        if(wSelections[k].sel) {
+        if (wSelections[k].sel) {
             const p = wPrices[k][wSelections[k].plan];
-            const pStr = p==='Custom' ? 'Custom' : '₹'+p.toLocaleString();
+            const pStr = p === 'Custom' ? 'Custom' : qbFormatINR(p);
             cartHtml += `<div class="wiz-cart-item">
                 <div style="display:flex; align-items:center;">
                     <button type="button" class="wiz-cart-item-remove" onclick="wRemove('${k}')" title="Unselect service"><i class="fas fa-times"></i></button>
-                    <span class="wiz-cart-item-title">${names[k]} (${wSelections[k].plan})</span>
+                    <span class="wiz-cart-item-title">${wServiceNames[k]} (${wSelections[k].plan})</span>
                 </div>
                 <span class="wiz-cart-item-val">${pStr}</span>
             </div>`;
         }
     });
-    
+
+    if (est.activeReward && est.discountAmount > 0) {
+        cartHtml += `<div class="wiz-cart-item">
+            <span class="wiz-cart-item-title" style="color:var(--accent-color);">${est.discountPct}% reward applied</span>
+            <span class="wiz-cart-item-val">-${qbFormatINR(est.discountAmount)}</span>
+        </div>`;
+    } else if (est.activeReward) {
+        cartHtml += `<div class="wiz-cart-item">
+            <span class="wiz-cart-item-title" style="color:var(--accent-color);">${qbEscapeHtml(est.activeReward.label)}</span>
+            <span class="wiz-cart-item-val">Included</span>
+        </div>`;
+    }
+
     const cartEl = document.getElementById('wiz-live-cart-content');
-    if(cartEl) {
-        if(cartHtml === '') cartHtml = '<div style="color:rgba(255,255,255,0.4); text-align:center; padding:20px 0; font-size:0.9rem;">Select services to see estimate</div>';
+    if (cartEl) {
+        if (cartHtml === '') cartHtml = '<div style="color:rgba(255,255,255,0.4); text-align:center; padding:20px 0; font-size:0.9rem;">Select services to see estimate</div>';
         cartEl.innerHTML = cartHtml;
+    }
+
+    qbRenderStep3Banner();
+}
+
+function qbRenderStep3Banner() {
+    const banner = document.getElementById('qb-step3-banner');
+    if (!banner) return;
+    const est = qbComputeEstimate();
+
+    if (est.activeReward) {
+        const origStr = qbFormatINR(est.original) + (est.hasCustom ? ' +' : '');
+        const finalStr = qbFormatINR(est.finalAmount) + (est.hasCustom ? ' +' : '');
+        const subText = est.discountAmount > 0
+            ? 'Valid until ' + qbFormatDate(est.activeReward.expiresAt) + '. Service fees only.'
+            : (est.discountPct > 0 && est.hasCustom
+                ? est.discountPct + '% applies to eligible service fees in your final custom quote.'
+                : 'Valid until ' + qbFormatDate(est.activeReward.expiresAt) + '. Non-monetary reward (₹0 deducted).');
+        banner.innerHTML = `
+            <div class="qb-reward-banner-main">
+                <span class="qb-reward-banner-label">Reward Applied</span>
+                <span class="qb-reward-banner-text">${qbEscapeHtml(est.activeReward.description)}</span>
+                <span class="qb-reward-banner-sub">${qbEscapeHtml(subText)}</span>
+            </div>
+            <div class="qb-reward-banner-metrics">
+                <div class="qb-metric-col"><span>Original</span><strong>${origStr}</strong></div>
+                ${est.discountAmount > 0 ? `<div class="qb-metric-col"><span>Savings</span><strong>-${qbFormatINR(est.discountAmount)}</strong></div>` : ''}
+                <div class="qb-metric-col is-final"><span>Discounted</span><strong>${finalStr}</strong></div>
+            </div>
+        `;
+        banner.classList.add('is-visible');
+        return;
+    }
+
+    if (qbState.reward && !qbState.reward.scratched && !qbState.reward.expired && !qbState.reward.redeemed) {
+        banner.innerHTML = `
+            <div class="qb-reward-banner-main">
+                <span class="qb-reward-banner-label">Reward Ready</span>
+                <span class="qb-reward-banner-text">A little reward for you is waiting for this quote session.</span>
+                <span class="qb-reward-banner-sub">Optional. Submitting without scratching records Reward Status as Not Applicable.</span>
+            </div>
+            <button type="button" class="qb-reveal-a11y-btn" onclick="qbOpenModal()">Open scratch card</button>
+        `;
+        banner.classList.add('is-visible');
+        return;
+    }
+
+    banner.innerHTML = '';
+    banner.classList.remove('is-visible');
+}
+
+function qbRenderSummaryHtml(reward, est) {
+    const origStr = qbFormatINR(est.original) + (est.hasCustom ? ' +' : '');
+    const finalStr = qbFormatINR(est.finalAmount) + (est.hasCustom ? ' +' : '');
+    const rewardLine = reward
+        ? (est.discountAmount > 0
+            ? `-${qbFormatINR(est.discountAmount)} (${est.discountPct}%)`
+            : reward.discountPercent > 0 && est.hasCustom
+                ? `${reward.discountPercent}% on final custom fee`
+                : '₹0 (non-monetary)')
+        : 'Not Applicable';
+
+    return `
+        <div class="qb-summary-row"><span>Original Estimate</span><strong>${origStr}</strong></div>
+        <div class="qb-summary-row is-discount"><span>Reward</span><strong>${qbEscapeHtml(rewardLine)}</strong></div>
+        <div class="qb-summary-row is-total"><span>Discounted Estimate</span><strong>${finalStr}</strong></div>
+    `;
+}
+
+// ── Scratch-Card Modal & Canvas Interaction ──────────────────────────────────
+
+function qbGetFocusableElements(container) {
+    return Array.from(container.querySelectorAll('button:not([disabled]), [tabindex]:not([tabindex="-1"])'))
+        .filter(el => el.offsetParent !== null);
+}
+
+function qbOpenModal() {
+    const backdrop = document.getElementById('qb-reward-modal');
+    if (!backdrop) return;
+    qbState.lastFocusedEl = document.activeElement;
+    backdrop.classList.add('is-open');
+    backdrop.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+
+    setTimeout(() => {
+        const dialog = document.getElementById('qb-scratch-dialog');
+        if (dialog) {
+            const focusable = qbGetFocusableElements(dialog);
+            if (focusable.length) focusable[0].focus();
+        }
+    }, 60);
+}
+
+function qbCloseModal(moveToStep3) {
+    const backdrop = document.getElementById('qb-reward-modal');
+    if (!backdrop) return;
+    backdrop.classList.remove('is-open');
+    backdrop.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+
+    if (moveToStep3) {
+        wStep = 3;
+        wUpdateUI();
+        const nameInput = document.getElementById('w_name');
+        if (nameInput) setTimeout(() => nameInput.focus(), 80);
+    } else if (qbState.lastFocusedEl && typeof qbState.lastFocusedEl.focus === 'function') {
+        qbState.lastFocusedEl.focus();
+    }
+}
+
+function qbRenderModalState(mode, message) {
+    const stateBox = document.getElementById('qb-state-box');
+    const scratchWrap = document.getElementById('qb-scratch-wrap');
+    const stage = document.getElementById('qb-scratch-stage');
+    const revealEl = document.getElementById('qb-reward-reveal');
+    const controls = document.getElementById('qb-scratch-controls');
+    const summaryEl = document.getElementById('qb-modal-summary');
+    const subtitle = document.getElementById('qb-reward-subtitle');
+    const fineprint = document.getElementById('qb-modal-fineprint');
+    const continueBtn = document.getElementById('qb-modal-continue');
+    const skipBtn = document.getElementById('qb-modal-skip');
+    const retryBtn = document.getElementById('qb-modal-retry');
+
+    if (mode === 'loading') {
+        stateBox.style.display = 'block';
+        stateBox.innerHTML = '<strong>Preparing your quote</strong><p>Checking your session reward securely...</p>';
+        scratchWrap.style.display = 'none';
+        summaryEl.classList.remove('is-visible');
+        continueBtn.style.display = 'none';
+        retryBtn.style.display = 'none';
+        skipBtn.style.display = 'block';
+        skipBtn.textContent = 'Continue without reward';
+        subtitle.textContent = 'Please wait a moment.';
+        qbAnnounce('Preparing your quote reward.');
+        return;
+    }
+
+    if (mode === 'error') {
+        stateBox.style.display = 'block';
+        stateBox.innerHTML = '<strong>Reward unavailable</strong><p>' + qbEscapeHtml(message || 'We could not load your reward right now. Your quote is ready and you can continue without a reward.') + '</p>';
+        scratchWrap.style.display = 'none';
+        summaryEl.classList.remove('is-visible');
+        continueBtn.style.display = 'none';
+        retryBtn.style.display = 'block';
+        skipBtn.style.display = 'block';
+        skipBtn.textContent = 'Continue without reward';
+        subtitle.textContent = 'You can retry or proceed directly to the enquiry form.';
+        qbAnnounce('Reward could not be loaded.');
+        return;
+    }
+
+    if (mode === 'expired') {
+        stateBox.style.display = 'block';
+        stateBox.innerHTML = '<strong>This reward has expired</strong><p>Quote rewards remain valid for 7 days from generation. You can still submit your enquiry at the standard estimate.</p>';
+        scratchWrap.style.display = 'none';
+        summaryEl.classList.remove('is-visible');
+        continueBtn.style.display = 'none';
+        retryBtn.style.display = 'none';
+        skipBtn.style.display = 'block';
+        skipBtn.textContent = 'Continue to Enquiry';
+        subtitle.textContent = 'The 7-day validity window for this session has passed.';
+        qbAnnounce('This reward has expired.');
+        return;
+    }
+
+    if (mode === 'redeemed') {
+        stateBox.style.display = 'block';
+        stateBox.innerHTML = '<strong>Reward already redeemed</strong><p>The reward for this quote session has already been used with a submitted request and cannot be redeemed again.</p>';
+        scratchWrap.style.display = 'none';
+        summaryEl.classList.remove('is-visible');
+        continueBtn.style.display = 'none';
+        retryBtn.style.display = 'none';
+        skipBtn.style.display = 'block';
+        skipBtn.textContent = 'Continue to Enquiry';
+        subtitle.textContent = 'One reward is permitted per quote session.';
+        qbAnnounce('The reward for this quote session has already been redeemed.');
+        return;
+    }
+
+    // Active scratch / revealed card
+    const reward = qbState.reward;
+    if (!reward) return;
+
+    stateBox.style.display = 'none';
+    scratchWrap.style.display = 'block';
+    retryBtn.style.display = 'none';
+
+    document.getElementById('qb-reward-value').textContent = reward.label;
+    document.getElementById('qb-reward-desc').textContent = reward.description;
+    document.getElementById('qb-reward-meta').textContent =
+        'Ref ' + reward.rewardId + ' · Valid until ' + qbFormatDate(reward.expiresAt);
+    fineprint.textContent = reward.eligibilityNote + ' One reward per quote session; valid for 7 days. Cannot be stacked.';
+
+    const est = qbComputeEstimate();
+
+    if (reward.scratched || qbState.isScratchedLocal) {
+        stage.classList.add('is-revealed');
+        revealEl.setAttribute('aria-hidden', 'false');
+        controls.style.display = 'none';
+        subtitle.textContent = 'Your reward has been applied to this quote.';
+        summaryEl.innerHTML = qbRenderSummaryHtml(reward, est);
+        summaryEl.classList.add('is-visible');
+        continueBtn.style.display = 'block';
+        skipBtn.style.display = 'none';
+        qbAnnounce('Reward revealed: ' + reward.label + '. ' + reward.description);
+    } else {
+        stage.classList.remove('is-revealed');
+        revealEl.setAttribute('aria-hidden', 'true');
+        controls.style.display = 'flex';
+        subtitle.textContent = 'Scratch the card below to reveal your reward for this quote session.';
+        summaryEl.classList.remove('is-visible');
+        continueBtn.style.display = 'none';
+        skipBtn.style.display = 'block';
+        skipBtn.textContent = 'Continue without scratching';
+        requestAnimationFrame(() => qbInitScratchCanvas());
+        qbAnnounce('Scratch card ready. Drag across the card or activate Reveal reward.');
+    }
+}
+
+function qbInitScratchCanvas() {
+    const canvas = document.getElementById('qb-scratch-canvas');
+    const stage = document.getElementById('qb-scratch-stage');
+    if (!canvas || !stage) return;
+
+    const rect = stage.getBoundingClientRect();
+    const width = Math.max(240, Math.round(rect.width || 400));
+    const height = Math.max(150, Math.round(rect.height || 168));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    canvas.style.width = width + 'px';
+    canvas.style.height = height + 'px';
+
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
+
+    // Restrained brushed dark-glass matte surface strictly using existing brand colours
+    const grad = ctx.createLinearGradient(0, 0, width, height);
+    grad.addColorStop(0, '#111111');
+    grad.addColorStop(0.5, '#0b1411');
+    grad.addColorStop(1, '#111111');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, width, height);
+
+    // Subtle hairline sheen lines
+    ctx.strokeStyle = 'rgba(98, 255, 176, 0.08)';
+    ctx.lineWidth = 1;
+    for (let x = -height; x < width + height; x += 28) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x + height, height);
+        ctx.stroke();
+    }
+
+    // Minimal centered typography — zero icons, emojis, stars, or graphics
+    ctx.fillStyle = '#F5F5F5';
+    ctx.font = '700 15px Montserrat, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('SCRATCH TO REVEAL', width / 2, height / 2 - 10);
+
+    ctx.fillStyle = '#A8A29E';
+    ctx.font = '500 12px Montserrat, sans-serif';
+    ctx.fillText('A little reward for you.', width / 2, height / 2 + 16);
+
+    if (qbState.scratchInitialized) return;
+    qbState.scratchInitialized = true;
+
+    let isDrawing = false;
+    let lastPoint = null;
+    let strokeCounter = 0;
+
+    function getCanvasPoint(evt) {
+        const bounds = canvas.getBoundingClientRect();
+        return {
+            x: evt.clientX - bounds.left,
+            y: evt.clientY - bounds.top
+        };
+    }
+
+    function scratchAt(point) {
+        const c = canvas.getContext('2d', { willReadFrequently: true });
+        c.globalCompositeOperation = 'destination-out';
+        c.lineCap = 'round';
+        c.lineJoin = 'round';
+        c.lineWidth = 46;
+        c.beginPath();
+        if (lastPoint) {
+            c.moveTo(lastPoint.x, lastPoint.y);
+            c.lineTo(point.x, point.y);
+            c.stroke();
+        }
+        c.arc(point.x, point.y, 23, 0, Math.PI * 2);
+        c.fill();
+        lastPoint = point;
+    }
+
+    function checkRevealThreshold() {
+        if (qbState.isScratchedLocal || !qbState.reward || qbState.reward.scratched) return;
+        const c = canvas.getContext('2d', { willReadFrequently: true });
+        const img = c.getImageData(0, 0, canvas.width, canvas.height).data;
+        let cleared = 0;
+        let total = 0;
+        // Sample every 16th pixel for smooth mobile performance
+        for (let i = 3; i < img.length; i += 64) {
+            total++;
+            if (img[i] < 128) cleared++;
+        }
+        if (total > 0 && cleared / total >= 0.42) {
+            qbRevealReward();
+        }
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+        if (qbState.isScratchedLocal || !qbState.reward || qbState.reward.scratched) return;
+        e.preventDefault();
+        isDrawing = true;
+        lastPoint = null;
+        if (canvas.setPointerCapture) {
+            try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+        scratchAt(getCanvasPoint(e));
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+        if (!isDrawing) return;
+        e.preventDefault();
+        scratchAt(getCanvasPoint(e));
+        strokeCounter++;
+        if (strokeCounter % 6 === 0) checkRevealThreshold();
+    });
+
+    function endStroke(e) {
+        if (!isDrawing) return;
+        isDrawing = false;
+        lastPoint = null;
+        if (canvas.releasePointerCapture && e && e.pointerId !== undefined) {
+            try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
+        }
+        checkRevealThreshold();
+    }
+
+    canvas.addEventListener('pointerup', endStroke);
+    canvas.addEventListener('pointercancel', endStroke);
+}
+
+async function qbRevealReward() {
+    if (qbState.isScratchSaving || !qbState.reward) return;
+    if (qbState.reward.scratched && qbState.applyReward) return;
+
+    qbState.isScratchSaving = true;
+    qbState.isScratchedLocal = true;
+    const revealBtn = document.getElementById('qb-reveal-btn');
+    if (revealBtn) {
+        revealBtn.disabled = true;
+        revealBtn.textContent = 'Revealing...';
+    }
+
+    try {
+        const resp = await fetch('/api/quote-reward', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify({
+                action: 'scratch',
+                quoteSessionId: qbState.quoteSessionId,
+                rewardToken: qbState.rewardToken,
+                selections: wSelections
+            })
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok || !data.ok) {
+            if (resp.status === 410 || data.code === 'REWARD_EXPIRED') {
+                qbState.reward.expired = true;
+                qbState.applyReward = false;
+                qbRenderModalState('expired');
+                wCalc();
+                return;
+            }
+            throw new Error(data.error || 'Could not save reward reveal. Please try again.');
+        }
+
+        qbState.reward = data.reward;
+        qbState.rewardToken = data.rewardToken || qbState.rewardToken;
+        qbState.applyReward = Boolean(data.reward && data.reward.scratched && !data.reward.expired && !data.reward.redeemed);
+        wCalc();
+        qbRenderModalState('card');
+    } catch (err) {
+        qbState.isScratchedLocal = false;
+        qbState.applyReward = false;
+        qbRenderModalState('error', err && err.message ? err.message : 'Unable to save reward reveal right now.');
+    } finally {
+        qbState.isScratchSaving = false;
+        if (revealBtn) {
+            revealBtn.disabled = false;
+            revealBtn.textContent = 'Reveal reward';
+        }
+    }
+}
+
+async function qbRequestRewardAndOpen() {
+    if (qbState.isGenerating) return;
+    qbState.isGenerating = true;
+    qbOpenModal();
+    qbRenderModalState('loading');
+
+    try {
+        const resp = await fetch('/api/quote-reward', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify({
+                action: 'generate',
+                quoteSessionId: qbState.quoteSessionId,
+                rewardToken: qbState.rewardToken || undefined,
+                selections: wSelections
+            })
+        });
+        const data = await resp.json().catch(() => ({}));
+
+        if (resp.status === 409 && data.code === 'SESSION_CONFLICT' && data.activeQuoteSessionId) {
+            qbState.quoteSessionId = data.activeQuoteSessionId;
+            try { localStorage.setItem(QB_SESSION_KEY, data.activeQuoteSessionId); } catch (e) {}
+            qbState.isGenerating = false;
+            return qbRequestRewardAndOpen();
+        }
+
+        if (!resp.ok || !data.ok) {
+            throw new Error(data.error || 'Reward service is temporarily unavailable.');
+        }
+
+        qbState.quoteSessionId = data.quoteSessionId || qbState.quoteSessionId;
+        qbState.reward = data.reward;
+        qbState.rewardToken = data.rewardToken || '';
+        qbState.isScratchedLocal = Boolean(data.reward && data.reward.scratched);
+        qbState.applyReward = Boolean(data.reward && data.reward.scratched && !data.reward.expired && !data.reward.redeemed);
+
+        try { localStorage.setItem(QB_SESSION_KEY, qbState.quoteSessionId); } catch (e) {}
+        wCalc();
+
+        if (data.reward.redeemed) {
+            qbRenderModalState('redeemed');
+        } else if (data.reward.expired) {
+            qbRenderModalState('expired');
+        } else {
+            qbRenderModalState('card');
+        }
+    } catch (err) {
+        qbState.applyReward = false;
+        qbRenderModalState('error', err && err.message ? err.message : 'Reward service is temporarily unavailable.');
+    } finally {
+        qbState.isGenerating = false;
+    }
+}
+
+async function qbHydrateExistingSession() {
+    try {
+        const resp = await fetch('/api/quote-reward?quoteSessionId=' + encodeURIComponent(qbState.quoteSessionId), {
+            method: 'GET',
+            credentials: 'same-origin'
+        });
+        if (!resp.ok) return;
+        const data = await resp.json().catch(() => null);
+        if (!data || !data.ok || !data.exists || !data.reward) return;
+
+        qbState.quoteSessionId = data.quoteSessionId || qbState.quoteSessionId;
+        qbState.reward = data.reward;
+        qbState.rewardToken = data.rewardToken || '';
+        qbState.isScratchedLocal = Boolean(data.reward.scratched);
+        qbState.applyReward = Boolean(data.reward.scratched && !data.reward.expired && !data.reward.redeemed);
+        try { localStorage.setItem(QB_SESSION_KEY, qbState.quoteSessionId); } catch (e) {}
+        wCalc();
+    } catch (e) {
+        // Silent hydration failure — never blocks quote browsing
     }
 }
 
 function wUpdateUI() {
-    // Hide all
-    for(let i=1; i<=5; i++) {
-        const el = document.getElementById('wiz-step-'+i);
-        if(el) el.classList.remove('active');
+    for (let i = 1; i <= 5; i++) {
+        const el = document.getElementById('wiz-step-' + i);
+        if (el) el.classList.remove('active');
     }
-    // Show current
-    document.getElementById('wiz-step-'+wStep).classList.add('active');
-    
-    // Update header
-    const titles = ["Choose Services", "Customize Your Plan", "Project Details", "Review Estimate", "Success"];
-    document.getElementById('wiz-step-text').innerText = "Step " + wStep + " of 4: " + titles[wStep-1];
-    
-    // Update dots
-    for(let i=1; i<=4; i++) {
-        const d = document.getElementById('dot-'+i);
-        if(d) {
-            if(i <= wStep) d.classList.add('active');
+    const curStep = document.getElementById('wiz-step-' + wStep);
+    if (curStep) curStep.classList.add('active');
+
+    const titles = ['Choose Services', 'Customize Your Plan', 'Project Details', 'Review Estimate', 'Success'];
+    document.getElementById('wiz-step-text').innerText = 'Step ' + wStep + ' of 4: ' + titles[wStep - 1];
+
+    for (let i = 1; i <= 4; i++) {
+        const d = document.getElementById('dot-' + i);
+        if (d) {
+            if (i <= wStep) d.classList.add('active');
             else d.classList.remove('active');
         }
     }
-    
-    // Buttons
+
     const prev = document.getElementById('wiz-prev');
     const next = document.getElementById('wiz-next');
     const footer = document.getElementById('wiz-footer');
-    
-    if(wStep === 1) {
+
+    if (wStep === 1) {
         prev.style.display = 'none';
         next.innerText = 'Continue';
-    } else if(wStep === 4) {
+        next.disabled = false;
+    } else if (wStep === 2) {
+        prev.style.display = 'block';
+        next.innerText = 'Generate My Quote';
+        next.disabled = false;
+    } else if (wStep === 4) {
         prev.style.display = 'block';
         next.innerHTML = 'Submit Request <i class="fas fa-paper-plane" style="margin-left:5px;"></i>';
-    } else if(wStep === 5) {
+        next.disabled = false;
+    } else if (wStep === 5) {
         footer.style.display = 'none';
         document.querySelector('.wizard-header').style.display = 'none';
     } else {
         prev.style.display = 'block';
         next.innerText = 'Continue';
+        next.disabled = false;
     }
-    
-    // Step specific logic
-    if(wStep === 2) {
+
+    if (wStep === 2) {
         let any = false;
         Object.keys(wSelections).forEach(k => {
-            const el = document.getElementById('conf-'+k);
-            if(wSelections[k].sel) { el.classList.add('active'); any = true; }
+            const el = document.getElementById('conf-' + k);
+            if (wSelections[k].sel) { el.classList.add('active'); any = true; }
             else el.classList.remove('active');
         });
         document.getElementById('no-selection-msg').style.display = any ? 'none' : 'block';
     }
-    
-    if(wStep === 4) {
-        // Build review
+
+    if (wStep === 3) {
+        qbRenderStep3Banner();
+    }
+
+    if (wStep === 4) {
+        const est = qbComputeEstimate();
         let html = '';
-        const names = {seo:'SEO', meta:'Meta Ads', google:'Google Ads', web:'Web Design', social:'Social Media', video:'Video Production'};
         Object.keys(wSelections).forEach(k => {
-            if(wSelections[k].sel) {
+            if (wSelections[k].sel) {
                 const p = wPrices[k][wSelections[k].plan];
-                const pStr = p==='Custom' ? 'Custom' : '₹'+p.toLocaleString();
+                const pStr = p === 'Custom' ? 'Custom' : qbFormatINR(p);
                 html += `<div class="review-item">
-                    <span class="review-title">${names[k]} (${wSelections[k].plan})</span>
+                    <span class="review-title">${wServiceNames[k]} (${wSelections[k].plan})</span>
                     <span class="review-val">${pStr}</span>
                 </div>`;
             }
         });
-        if(html === '') html = '<div style="color:rgba(255,255,255,0.5);">No services selected.</div>';
+        if (html === '') html = '<div style="color:rgba(255,255,255,0.5);">No services selected.</div>';
+
+        const origStr = qbFormatINR(est.original) + (est.hasCustom ? ' +' : '');
+        const finalStr = qbFormatINR(est.finalAmount) + (est.hasCustom ? ' +' : '');
+
+        html += '<div class="review-summary-divider">';
+        html += `<div class="review-item"><span class="review-title">Original Estimate</span><span class="review-val" style="color:var(--text-primary);">${origStr}</span></div>`;
+        if (est.activeReward) {
+            const rewardVal = est.discountAmount > 0
+                ? '-' + qbFormatINR(est.discountAmount) + ' (' + est.discountPct + '%)'
+                : (est.discountPct > 0 && est.hasCustom
+                    ? est.discountPct + '% on custom fee'
+                    : '₹0 (non-monetary)');
+            html += `<div class="review-item is-discount"><span class="review-title">Reward (${qbEscapeHtml(est.activeReward.label)} · ${qbEscapeHtml(est.activeReward.rewardId)})</span><span class="review-val">${qbEscapeHtml(rewardVal)}</span></div>`;
+            html += `<div class="review-item is-final"><span class="review-title">Discounted Estimate</span><span class="review-val">${finalStr}</span></div>`;
+            html += `<div class="review-note">${qbEscapeHtml(est.activeReward.eligibilityNote)} Valid until ${qbEscapeHtml(qbFormatDate(est.activeReward.expiresAt))}.</div>`;
+        } else {
+            html += `<div class="review-item"><span class="review-title">Reward Status</span><span class="review-val" style="color:var(--text-secondary);">Not Applicable</span></div>`;
+            html += `<div class="review-item is-final"><span class="review-title">Final Estimate</span><span class="review-val">${origStr}</span></div>`;
+            html += `<div class="review-note">Percentage discounts apply to eligible service fees only. Advertising spend and third-party pass-through expenses are excluded.</div>`;
+        }
+        html += '</div>';
+
         document.getElementById('wiz-review-box').innerHTML = html;
     }
+
+    wCalc();
 }
 
-function wNext() {
-    if(wStep === 4) {
-        // Submit
-        const name = document.getElementById('w_name').value;
-        const phone = document.getElementById('w_phone').value;
-        if(!name || !phone) {
-            alert("Please enter your name and phone number.");
-            wStep = 3;
-            wUpdateUI();
+async function wNext() {
+    if (wStep === 2) {
+        const est = qbComputeEstimate();
+        if (est.selectedCount === 0) {
+            const msgEl = document.getElementById('no-selection-msg');
+            if (msgEl) {
+                msgEl.style.display = 'block';
+                msgEl.textContent = 'Please select at least one service to generate your quote.';
+                msgEl.style.color = 'var(--accent-color)';
+            }
             return;
         }
-        
-        const btn = document.getElementById('wiz-next');
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
-        
-        // Build the message string containing all their choices
-        const names = {seo:'SEO', meta:'Meta Ads', google:'Google Ads', web:'Web Design', social:'Social Media', video:'Video Production'};
-        let details = "Requested Services:\n";
-        let hasSelections = false;
-        Object.keys(wSelections).forEach(k => {
-            if(wSelections[k].sel) {
-                const p = wPrices[k][wSelections[k].plan];
-                details += `- ${names[k]}: ${wSelections[k].plan} (${p === 'Custom' ? 'Custom Pricing' : '₹'+p.toLocaleString()})\n`;
-                hasSelections = true;
-            }
-        });
-        if(!hasSelections) details += "None selected.\n";
-        details += "\nEstimated Total: " + document.getElementById('wiz-total-val').innerText;
-        
-        const company = document.getElementById('w_company').value;
-        if(company) details += "\nCompany/Website: " + company;
-
-        const formData = {
-            name: document.getElementById('w_name').value,
-            phone: document.getElementById('w_phone').value,
-            email: document.getElementById('w_email').value,
-            message: "[CUSTOM QUOTE BUILDER]:\n" + details
-        };
-
-        const scriptURL = "https://script.google.com/macros/s/AKfycbwHQNCp53r_-9lnEKM6pXrVuyqtxuqq-5C3tCm8tHJYJYEhJJYN1dryN_PTSZLbo1tA/exec";
-        
-        fetch(scriptURL, {
-            method: 'POST',
-            mode: 'no-cors',
-            body: JSON.stringify(formData)
-        }).then(() => {
-            wStep = 5;
-            wUpdateUI();
-        }).catch(err => {
-            alert("Something went wrong. Please try again.");
-            btn.innerHTML = 'Submit Request <i class="fas fa-paper-plane" style="margin-left:5px;"></i>';
-        });
-        
+        await qbRequestRewardAndOpen();
         return;
     }
-    
-    if(wStep < maxSteps) {
+
+    if (wStep === 3) {
+        const name = document.getElementById('w_name').value.trim();
+        const phone = document.getElementById('w_phone').value.trim();
+        const email = document.getElementById('w_email').value.trim();
+        if (name.length < 2 || phone.replace(/\D/g, '').length < 7) {
+            qbShowAlert('qb-step3-alert', 'Please enter your full name and a valid phone number.');
+            return;
+        }
+        if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+            qbShowAlert('qb-step3-alert', 'Please enter a valid email address.');
+            return;
+        }
+        qbShowAlert('qb-step3-alert', '');
+        wStep = 4;
+        wUpdateUI();
+        return;
+    }
+
+    if (wStep === 4) {
+        if (qbState.isSubmitting) return;
+        const name = document.getElementById('w_name').value.trim();
+        const phone = document.getElementById('w_phone').value.trim();
+        const email = document.getElementById('w_email').value.trim();
+        const company = document.getElementById('w_company').value.trim();
+
+        if (!name || !phone) {
+            wStep = 3;
+            wUpdateUI();
+            qbShowAlert('qb-step3-alert', 'Please enter your name and phone number.');
+            return;
+        }
+
+        qbShowAlert('qb-step4-alert', '');
+        qbState.isSubmitting = true;
+        const btn = document.getElementById('wiz-next');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
+
+        const est = qbComputeEstimate();
+        const canApplyReward = Boolean(est.activeReward && qbState.rewardToken);
+
+        try {
+            const resp = await fetch('/api/quote-submit', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify({
+                    name,
+                    phone,
+                    email,
+                    company,
+                    selections: wSelections,
+                    quoteSessionId: qbState.quoteSessionId,
+                    submissionId: qbState.submissionId,
+                    rewardToken: canApplyReward ? qbState.rewardToken : undefined,
+                    applyReward: canApplyReward
+                })
+            });
+
+            const data = await resp.json().catch(() => ({}));
+            if (!resp.ok || !data.ok) {
+                if (resp.status === 410 || data.code === 'REWARD_EXPIRED') {
+                    if (qbState.reward) qbState.reward.expired = true;
+                    qbState.applyReward = false;
+                    wUpdateUI();
+                } else if (resp.status === 409 && data.code === 'DUPLICATE_REWARD') {
+                    if (qbState.reward) qbState.reward.redeemed = true;
+                    qbState.applyReward = false;
+                    wUpdateUI();
+                } else if (resp.status === 503) {
+                    const unavailableErr = new Error(
+                        'Online quote submission is temporarily unavailable. Please try again shortly or reach out directly on WhatsApp (+91 97781 79727) or call +91 97781 79727.'
+                    );
+                    unavailableErr.isServiceUnavailable = true;
+                    throw unavailableErr;
+                }
+                throw new Error(data.error || 'Something went wrong while submitting your request. Please try again.');
+            }
+
+            if (data.reward) {
+                qbState.reward = data.reward;
+            }
+            // Rotate submissionId after successful completion so a fresh future quote starts cleanly
+            try { localStorage.removeItem(QB_SUBMISSION_KEY); } catch (e) {}
+
+            const summaryEl = document.getElementById('qb-success-summary');
+            if (summaryEl && data.pricing) {
+                const origStr = qbFormatINR(data.pricing.originalAmount) + (data.pricing.hasCustom ? ' +' : '');
+                const finalStr = qbFormatINR(data.pricing.finalAmount) + (data.pricing.hasCustom ? ' +' : '');
+                summaryEl.innerHTML = `
+                    <div class="qb-summary-row"><span>Original Estimate</span><strong>${origStr}</strong></div>
+                    <div class="qb-summary-row is-discount"><span>Reward Status</span><strong>${qbEscapeHtml(data.rewardStatus || 'Not Applicable')}</strong></div>
+                    ${data.pricing.discountAmount > 0 ? `<div class="qb-summary-row is-discount"><span>Discount Applied</span><strong>-${qbFormatINR(data.pricing.discountAmount)}</strong></div>` : ''}
+                    ${data.reward && data.reward.rewardId ? `<div class="qb-summary-row"><span>Reward Reference</span><strong>${qbEscapeHtml(data.reward.rewardId)}</strong></div>` : ''}
+                    <div class="qb-summary-row is-total"><span>Final Estimate</span><strong>${finalStr}</strong></div>
+                `;
+                summaryEl.classList.add('is-visible');
+            }
+
+            wStep = 5;
+            wUpdateUI();
+        } catch (err) {
+            const alertEl = document.getElementById('qb-step4-alert');
+            if (err && err.isServiceUnavailable && alertEl) {
+                alertEl.innerHTML =
+                    qbEscapeHtml('Online quote submission is temporarily unavailable. Please try again shortly, chat on ') +
+                    '<a href="https://wa.me/919778179727" target="_blank" rel="noopener noreferrer" style="color:var(--accent-color);text-decoration:underline;">WhatsApp</a>' +
+                    qbEscapeHtml(', or call ') +
+                    '<a href="tel:+919778179727" style="color:var(--accent-color);text-decoration:underline;">+91 97781 79727</a>.';
+                alertEl.classList.add('is-visible');
+                alertEl.classList.remove('is-accent');
+            } else {
+                qbShowAlert('qb-step4-alert', err && err.message ? err.message : 'Something went wrong. Please try again.');
+            }
+            btn.disabled = false;
+            btn.innerHTML = 'Submit Request <i class="fas fa-paper-plane" style="margin-left:5px;"></i>';
+        } finally {
+            qbState.isSubmitting = false;
+        }
+        return;
+    }
+
+    if (wStep < maxSteps) {
         wStep++;
         wUpdateUI();
     }
 }
 
 function wPrev() {
-    if(wStep > 1) {
+    if (wStep > 1) {
         wStep--;
         wUpdateUI();
     }
 }
+
+// Modal event wiring & keyboard accessibility
+document.addEventListener('DOMContentLoaded', () => {
+    const modal = document.getElementById('qb-reward-modal');
+    const dialog = document.getElementById('qb-scratch-dialog');
+    const closeBtn = document.getElementById('qb-modal-close');
+    const revealBtn = document.getElementById('qb-reveal-btn');
+    const continueBtn = document.getElementById('qb-modal-continue');
+    const skipBtn = document.getElementById('qb-modal-skip');
+    const retryBtn = document.getElementById('qb-modal-retry');
+
+    if (closeBtn) closeBtn.addEventListener('click', () => qbCloseModal(false));
+    if (revealBtn) revealBtn.addEventListener('click', () => qbRevealReward());
+    if (continueBtn) continueBtn.addEventListener('click', () => qbCloseModal(true));
+    if (skipBtn) skipBtn.addEventListener('click', () => {
+        qbState.applyReward = false;
+        wCalc();
+        qbCloseModal(true);
+    });
+    if (retryBtn) retryBtn.addEventListener('click', () => qbRequestRewardAndOpen());
+
+    if (modal) {
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) qbCloseModal(false);
+        });
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (!modal || !modal.classList.contains('is-open')) return;
+        if (e.key === 'Escape') {
+            e.preventDefault();
+            qbCloseModal(false);
+            return;
+        }
+        if (e.key === 'Tab' && dialog) {
+            const focusable = qbGetFocusableElements(dialog);
+            if (!focusable.length) return;
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (e.shiftKey && document.activeElement === first) {
+                e.preventDefault();
+                last.focus();
+            } else if (!e.shiftKey && document.activeElement === last) {
+                e.preventDefault();
+                first.focus();
+            }
+        }
+    });
+
+    qbHydrateExistingSession();
+});
 </script>
 
         </div>
