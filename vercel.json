@@ -1,5 +1,18 @@
-
 {
+  "rewrites": [
+    {
+      "source": "/api/gbp-auth-start",
+      "destination": "/api/gbp?__gbp_route=start"
+    },
+    {
+      "source": "/api/gbp-auth-callback",
+      "destination": "/api/gbp?__gbp_route=callback"
+    },
+    {
+      "source": "/api/gbp-auth-logout",
+      "destination": "/api/gbp?__gbp_route=logout"
+    }
+  ],
   "headers": [
     {
       "source": "/api/(.*)",
