@@ -22,3 +22,6 @@ scratch/
 *.bak*
 *.backup
 *.pre-repair-backup
+
+.vercel
+.env*

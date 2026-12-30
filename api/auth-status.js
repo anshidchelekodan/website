@@ -12,6 +12,7 @@
 'use strict';
 
 const { decryptSession } = require('./_crypto');
+const { getGbpSessionStatus } = require('./_gbp');
 
 /**
  * Parse Cookie header safely.
@@ -89,6 +90,8 @@ module.exports = async function handler(req, res) {
     );
     const gscSiteUrl = (process.env.GSC_SITE_URL || 'https://www.anshidck.com/').trim();
 
+    const gbpStatus = getGbpSessionStatus(req.headers.cookie);
+
     return res.status(200).json({
       authenticated: true,
       configured: true,
@@ -96,7 +99,8 @@ module.exports = async function handler(req, res) {
       propertyId: isPropertyConfigured ? propertyId : null,
       hasSearchConsoleScope,
       gscSiteUrl,
-      expiresAt: session.exp || null
+      expiresAt: session.exp || null,
+      ...gbpStatus
     });
   } catch (err) {
     // Decryption failed or session expired (e.g. ERR_SESSION_EXPIRED)

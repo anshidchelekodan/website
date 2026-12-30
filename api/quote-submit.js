@@ -43,6 +43,7 @@ const {
   sendJsonError,
   kvCommand
 } = require('./_quote-reward');
+const { issuePdfToken, makeQuoteId } = require('./quote-pdf');
 
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
@@ -203,11 +204,35 @@ module.exports = async function handler(req, res) {
 
     if (upstream.result === 'duplicate_submission') {
       if (upstream.sameSubmissionReplay === true) {
+        const replayReward = upstream.reward ? normalizeRewardRecord(upstream.reward) : null;
+        const replayPdfToken = issuePdfToken({
+          submissionId,
+          quoteSessionId,
+          issuedAt: submittedAt,
+          customer,
+          items: pricing.items,
+          hasCustom: pricing.hasCustom,
+          originalAmount: pricing.originalAmount,
+          discountPercent: rewardSummary.rewardPercentage || 0,
+          discountAmount: rewardSummary.discountAmount,
+          finalAmount: rewardSummary.finalQuoteAmount,
+          rewardStatus: upstream.rewardStatus || rewardSummary.rewardStatus,
+          reward: validatedReward
+            ? {
+                rewardId: rewardSummary.rewardId,
+                type: rewardSummary.rewardType,
+                description: rewardSummary.rewardDescription,
+                eligibilityNote: replayReward ? replayReward.eligibilityNote : '',
+                expiresAt: rewardSummary.rewardExpiryDate
+              }
+            : null
+        });
         // Safe idempotent retry of the exact same submissionId
         return res.status(200).json({
           ok: true,
           idempotentReplay: true,
           submissionId,
+          quoteId: makeQuoteId(submissionId),
           quoteSessionId,
           rewardStatus: upstream.rewardStatus || rewardSummary.rewardStatus,
           pricing: {
@@ -217,7 +242,8 @@ module.exports = async function handler(req, res) {
             hasCustom: pricing.hasCustom,
             discountPercent: pricing.discountPercent
           },
-          reward: upstream.reward ? toPublicReward(normalizeRewardRecord(upstream.reward)) : null
+          reward: replayReward ? toPublicReward(replayReward) : null,
+          pdfToken: replayPdfToken
         });
       }
       throw new QuoteRewardError(
@@ -294,9 +320,33 @@ module.exports = async function handler(req, res) {
       }
     }
 
+    const pdfToken = issuePdfToken({
+      submissionId,
+      quoteSessionId,
+      issuedAt: submittedAt,
+      customer,
+      items: pricing.items,
+      hasCustom: pricing.hasCustom,
+      originalAmount: pricing.originalAmount,
+      discountPercent: rewardSummary.rewardPercentage || 0,
+      discountAmount: rewardSummary.discountAmount,
+      finalAmount: rewardSummary.finalQuoteAmount,
+      rewardStatus: rewardSummary.rewardStatus,
+      reward: validatedReward
+        ? {
+            rewardId: rewardSummary.rewardId,
+            type: rewardSummary.rewardType,
+            description: rewardSummary.rewardDescription,
+            eligibilityNote: updatedReward ? updatedReward.eligibilityNote : '',
+            expiresAt: rewardSummary.rewardExpiryDate
+          }
+        : null
+    });
+
     return res.status(200).json({
       ok: true,
       submissionId,
+      quoteId: makeQuoteId(submissionId),
       quoteSessionId,
       rewardStatus: rewardSummary.rewardStatus,
       pricing: {
@@ -306,7 +356,8 @@ module.exports = async function handler(req, res) {
         hasCustom: pricing.hasCustom,
         discountPercent: pricing.discountPercent
       },
-      reward: updatedReward ? toPublicReward(updatedReward) : null
+      reward: updatedReward ? toPublicReward(updatedReward) : null,
+      pdfToken
     });
   } catch (err) {
     return sendJsonError(res, err);

@@ -2261,6 +2261,10 @@
         <h2 style="font-size:2rem; color:#fff; margin-bottom:15px; font-family: var(--font-heading, 'Montserrat', sans-serif);">Request Received!</h2>
         <p style="color:var(--text-secondary); max-width:460px; margin:0 auto;">Thank you! Your custom proposal request has been sent successfully. We will get back to you shortly.</p>
         <div id="qb-success-summary" class="qb-summary-box" style="max-width:440px; margin:24px auto 0 auto; text-align:left;"></div>
+        <div id="qb-pdf-actions" style="display:none; max-width:440px; margin:18px auto 0 auto; flex-direction:column; gap:10px; align-items:stretch;">
+            <button type="button" class="btn-wizard btn-wizard-primary" id="qb-download-pdf-btn" onclick="qbDownloadQuotationPdf()">Download Quotation PDF</button>
+            <div class="qb-inline-alert" id="qb-pdf-alert" role="alert" style="margin:0; text-align:left;"></div>
+        </div>
     </div>
 
     <div class="wizard-footer" id="wiz-footer">
@@ -2384,6 +2388,8 @@ const qbState = {
     submissionId: qbLoadOrCreateId(QB_SUBMISSION_KEY),
     reward: null,
     rewardToken: '',
+    pdfToken: '',
+    quoteId: '',
     applyReward: false,
     isGenerating: false,
     isScratchSaving: false,
@@ -3228,14 +3234,26 @@ async function wNext() {
             if (data.reward) {
                 qbState.reward = data.reward;
             }
+            if (data.pdfToken) {
+                qbState.pdfToken = data.pdfToken;
+            }
+            if (data.quoteId) {
+                qbState.quoteId = data.quoteId;
+            }
             // Rotate submissionId after successful completion so a fresh future quote starts cleanly
             try { localStorage.removeItem(QB_SUBMISSION_KEY); } catch (e) {}
+
+            const pdfActions = document.getElementById('qb-pdf-actions');
+            if (pdfActions && qbState.pdfToken) {
+                pdfActions.style.display = 'flex';
+            }
 
             const summaryEl = document.getElementById('qb-success-summary');
             if (summaryEl && data.pricing) {
                 const origStr = qbFormatINR(data.pricing.originalAmount) + (data.pricing.hasCustom ? ' +' : '');
                 const finalStr = qbFormatINR(data.pricing.finalAmount) + (data.pricing.hasCustom ? ' +' : '');
                 summaryEl.innerHTML = `
+                    ${data.quoteId ? `<div class="qb-summary-row"><span>Quotation ID</span><strong>${qbEscapeHtml(data.quoteId)}</strong></div>` : ''}
                     <div class="qb-summary-row"><span>Original Estimate</span><strong>${origStr}</strong></div>
                     <div class="qb-summary-row is-discount"><span>Reward Status</span><strong>${qbEscapeHtml(data.rewardStatus || 'Not Applicable')}</strong></div>
                     ${data.pricing.discountAmount > 0 ? `<div class="qb-summary-row is-discount"><span>Discount Applied</span><strong>-${qbFormatINR(data.pricing.discountAmount)}</strong></div>` : ''}
@@ -3278,6 +3296,48 @@ function wPrev() {
     if (wStep > 1) {
         wStep--;
         wUpdateUI();
+    }
+}
+
+async function qbDownloadQuotationPdf() {
+    if (!qbState.pdfToken) {
+        qbShowAlert('qb-pdf-alert', 'Quotation PDF is not available yet. Please submit your quote first.');
+        return;
+    }
+    const btn = document.getElementById('qb-download-pdf-btn');
+    qbShowAlert('qb-pdf-alert', '');
+    if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Preparing PDF...';
+    }
+    try {
+        const resp = await fetch('/api/quote-pdf', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify({ pdfToken: qbState.pdfToken })
+        });
+        if (!resp.ok) {
+            const errData = await resp.json().catch(() => ({}));
+            throw new Error(errData.error || 'Could not generate quotation PDF. Please try again.');
+        }
+        const blob = await resp.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        const cleanId = String(qbState.quoteId || 'Quote').replace(/[^A-Z0-9-]/gi, '');
+        a.download = `ADVERIX-MEDIA-Quotation-${cleanId}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+    } catch (err) {
+        qbShowAlert('qb-pdf-alert', err && err.message ? err.message : 'Unable to download PDF right now.');
+    } finally {
+        if (btn) {
+            btn.disabled = false;
+            btn.textContent = 'Download Quotation PDF';
+        }
     }
 }
 

@@ -1526,6 +1526,9 @@
         <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="gsc" id="tab-btn-gsc">
           <i class="fab fa-google"></i> Google Search Console
         </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="gbp" id="tab-btn-gbp">
+          <i class="fas fa-location-dot"></i> Google Business Profile
+        </button>
       </div>
 
       <!-- ====================================================
@@ -2485,6 +2488,127 @@
       </section>
       </div> <!-- End #tab-gsc -->
 
+      <!-- ====================================================
+           TAB 4: GOOGLE BUSINESS PROFILE (ISOLATED OAUTH)
+           ==================================================== -->
+      <div id="tab-gbp" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-gbp">
+      <section id="sec-gbp" class="section-block">
+        <div class="section-heading-row" style="margin-top: 0;">
+          <h2>
+            <i class="fas fa-location-dot"></i>
+            Google Business Profile
+            <span class="badge-tag accent" id="gbp-status-badge">Checking...</span>
+          </h2>
+          <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+            <div class="filter-pills" id="gbp-period-pills" style="margin: 0;">
+              <button type="button" class="pill-btn" data-gbp-period="7d">7 Days</button>
+              <button type="button" class="pill-btn active" data-gbp-period="28d">28 Days</button>
+              <button type="button" class="pill-btn" data-gbp-period="90d">90 Days</button>
+            </div>
+            <button type="button" id="btn-gbp-refresh" class="btn btn-outline" style="padding: 6px 12px; font-size: 0.78rem; display: none;">
+              <i class="fas fa-rotate-right"></i> Refresh
+            </button>
+            <a href="/api/gbp-auth-logout" id="btn-gbp-disconnect" class="btn btn-danger" style="padding: 6px 12px; font-size: 0.78rem; display: none;">
+              <i class="fas fa-unlink"></i> Disconnect GBP
+            </a>
+          </div>
+        </div>
+
+        <!-- GBP Unconfigured Banner -->
+        <div id="gbp-unconfigured-banner" class="card" style="display: none; margin-bottom: 1.25rem; border-color: rgba(245, 158, 11, 0.35); background: rgba(245, 158, 11, 0.06);">
+          <div style="font-weight: 700; font-size: 0.92rem; color: #FDE68A; margin-bottom: 4px;">
+            <i class="fas fa-triangle-exclamation" style="margin-right: 6px;"></i>Google Business Profile OAuth Not Configured
+          </div>
+          <p id="gbp-unconfigured-text" style="font-size: 0.82rem; color: var(--text-secondary); margin: 0;">
+            Add <code>GBP_CLIENT_ID</code>, <code>GBP_CLIENT_SECRET</code>, and <code>GBP_REDIRECT_URI</code> (<code>https://www.anshidck.com/api/gbp-auth-callback</code>) to enable Google Business Profile reporting. GA4 and Search Console remain unaffected.
+          </p>
+        </div>
+
+        <!-- GBP Connect Gate -->
+        <div id="gbp-connect-banner" class="card" style="display: none; margin-bottom: 1.25rem; border-color: rgba(46, 230, 166, 0.3); background: rgba(46, 230, 166, 0.05);">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;">
+            <div>
+              <div style="font-weight: 700; font-size: 0.95rem; color: #FFF; margin-bottom: 4px;">Connect Google Business Profile</div>
+              <p style="font-size: 0.82rem; color: var(--text-secondary); margin: 0;">
+                Uses a dedicated OAuth client (<code>business.manage</code>) separate from GA4 and Search Console.
+              </p>
+            </div>
+            <a href="/api/gbp-auth-start" class="btn btn-primary" style="white-space: nowrap;">
+              <i class="fab fa-google"></i> Connect GBP Account
+            </a>
+          </div>
+        </div>
+
+        <!-- GBP Error / Empty Banner -->
+        <div id="gbp-alert-banner" style="display: none; padding: 0.85rem 1.15rem; border-radius: var(--radius-sm); margin-bottom: 1.25rem; font-size: 0.83rem; border: 1px solid rgba(245, 158, 11, 0.35); background: rgba(245, 158, 11, 0.08); color: #FDE68A; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
+          <span id="gbp-alert-text"></span>
+          <button type="button" id="btn-gbp-retry" class="btn btn-outline" style="padding: 4px 10px; font-size: 0.74rem;">
+            <i class="fas fa-rotate-right"></i> Retry
+          </button>
+        </div>
+
+        <!-- GBP Account / Location Selector -->
+        <div id="gbp-selectors" class="card" style="display: none; margin-bottom: 1.25rem;">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+            <div>
+              <label for="gbp-account-select" style="display: block; font-size: 0.74rem; color: var(--text-muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.05em;">Account</label>
+              <select id="gbp-account-select" style="width: 100%; background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.12); color: #FFF; padding: 8px 10px; border-radius: 8px; font-family: inherit; font-size: 0.84rem;"></select>
+            </div>
+            <div>
+              <label for="gbp-location-select" style="display: block; font-size: 0.74rem; color: var(--text-muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.05em;">Location</label>
+              <select id="gbp-location-select" style="width: 100%; background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.12); color: #FFF; padding: 8px 10px; border-radius: 8px; font-family: inherit; font-size: 0.84rem;"></select>
+            </div>
+          </div>
+        </div>
+
+        <!-- GBP Content -->
+        <div id="gbp-data-wrap" style="display: none;">
+          <div class="kpi-grid" style="margin-bottom: 1.25rem;">
+            <div class="card">
+              <div class="kpi-label"><span>Profile Views</span><i class="fas fa-eye"></i></div>
+              <div class="kpi-value" id="gbp-impressions">—</div>
+              <div class="kpi-sub"><span id="gbp-imp-breakdown">Search + Maps</span></div>
+            </div>
+            <div class="card">
+              <div class="kpi-label"><span>Website Clicks</span><i class="fas fa-arrow-up-right-from-square"></i></div>
+              <div class="kpi-value" id="gbp-website-clicks">—</div>
+              <div class="kpi-sub"><span class="badge-tag accent">GBP</span><span>profile link</span></div>
+            </div>
+            <div class="card">
+              <div class="kpi-label"><span>Call Clicks</span><i class="fas fa-phone"></i></div>
+              <div class="kpi-value" id="gbp-call-clicks">—</div>
+              <div class="kpi-sub"><span class="badge-tag">Direct Calls</span><span>mobile &amp; desktop</span></div>
+            </div>
+            <div class="card">
+              <div class="kpi-label"><span>Directions</span><i class="fas fa-diamond-turn-right"></i></div>
+              <div class="kpi-value" id="gbp-directions">—</div>
+              <div class="kpi-sub"><span class="badge-tag">Route Requests</span><span>Google Maps</span></div>
+            </div>
+          </div>
+
+          <div class="grid-2col">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title"><i class="fas fa-chart-line"></i> Daily GBP Activity</div>
+                <span class="badge-tag" id="gbp-period-badge">28 Days</span>
+              </div>
+              <div class="chart-wrap" style="height: 240px;">
+                <canvas id="gbpDailyChart"></canvas>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title"><i class="fas fa-store"></i> Profile Details</div>
+                <span class="badge-tag accent" id="gbp-open-status">—</span>
+              </div>
+              <div id="gbp-profile-details" style="display: flex; flex-direction: column; gap: 10px; font-size: 0.84rem; color: var(--text-secondary);"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+      </div> <!-- End #tab-gbp -->
+
     </div>
   </div>
 
@@ -2594,6 +2718,8 @@
             hideGscReauthBanner();
             loadSearchConsole();
           }
+
+          initGbpPanel(data);
         } else {
           stopRealtimePolling();
           authGate.style.display = 'flex';
@@ -4341,7 +4467,7 @@ Strategy + Measurement = Sustainable ROI.
     }
 
     function switchDashboardTab(tabName, scrollTargetId) {
-      if (!['overview', 'ga4', 'gsc'].includes(tabName)) return;
+      if (!['overview', 'ga4', 'gsc', 'gbp'].includes(tabName)) return;
       activeDashboardTab = tabName;
 
       document.querySelectorAll('#dashboard-tabs .tab-btn').forEach(btn => {
@@ -4364,6 +4490,7 @@ Strategy + Measurement = Sustainable ROI.
           if (realtimeChartInstance) realtimeChartInstance.resize();
         }
         if (tabName === 'gsc' && gscDailyChartInstance) gscDailyChartInstance.resize();
+        if (tabName === 'gbp' && gbpDailyChartInstance) gbpDailyChartInstance.resize();
 
         if (scrollTargetId) {
           const targetEl = document.getElementById(scrollTargetId);
@@ -4373,6 +4500,200 @@ Strategy + Measurement = Sustainable ROI.
         }
       });
     }
+
+    // ── GOOGLE BUSINESS PROFILE (DEDICATED OAUTH SESSION) ─────────────────
+    let currentGbpPeriod = '28d';
+    let currentGbpAccount = '';
+    let currentGbpLocation = '';
+    let gbpDailyChartInstance = null;
+
+    function gbpEscape(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function initGbpPanel(authData) {
+      const badge = document.getElementById('gbp-status-badge');
+      const unconf = document.getElementById('gbp-unconfigured-banner');
+      const connect = document.getElementById('gbp-connect-banner');
+      const refreshBtn = document.getElementById('btn-gbp-refresh');
+      const disconnectBtn = document.getElementById('btn-gbp-disconnect');
+
+      if (!badge || !unconf || !connect) return;
+
+      const urlTab = new URLSearchParams(window.location.search).get('tab');
+      if (urlTab === 'gbp') switchDashboardTab('gbp');
+
+      if (authData.gbpConfigured === false) {
+        badge.textContent = 'Not Configured';
+        badge.className = 'badge-tag';
+        unconf.style.display = 'block';
+        connect.style.display = 'none';
+        if (refreshBtn) refreshBtn.style.display = 'none';
+        if (disconnectBtn) disconnectBtn.style.display = 'none';
+        const unconfText = document.getElementById('gbp-unconfigured-text');
+        if (unconfText && Array.isArray(authData.gbpMissingConfig) && authData.gbpMissingConfig.length) {
+          unconfText.innerHTML = 'Missing environment variables: <code>' + authData.gbpMissingConfig.map(gbpEscape).join('</code>, <code>') + '</code>. Configure these and set <code>GBP_REDIRECT_URI</code> to <code>https://www.anshidck.com/api/gbp-auth-callback</code>. GA4 and Search Console remain unaffected.';
+        }
+        return;
+      }
+
+      unconf.style.display = 'none';
+      if (!authData.gbpConnected) {
+        badge.textContent = 'Not Connected';
+        badge.className = 'badge-tag';
+        connect.style.display = 'block';
+        if (refreshBtn) refreshBtn.style.display = 'none';
+        if (disconnectBtn) disconnectBtn.style.display = 'none';
+        return;
+      }
+
+      badge.textContent = 'Connected';
+      badge.className = 'badge-tag accent';
+      connect.style.display = 'none';
+      if (refreshBtn) refreshBtn.style.display = 'inline-flex';
+      if (disconnectBtn) disconnectBtn.style.display = 'inline-flex';
+      loadGbpData();
+    }
+
+    function showGbpAlert(msg) {
+      const box = document.getElementById('gbp-alert-banner');
+      const txt = document.getElementById('gbp-alert-text');
+      if (!box || !txt) return;
+      if (!msg) { box.style.display = 'none'; return; }
+      txt.textContent = msg;
+      box.style.display = 'flex';
+    }
+
+    async function loadGbpData() {
+      const dataWrap = document.getElementById('gbp-data-wrap');
+      const selectors = document.getElementById('gbp-selectors');
+      showGbpAlert('');
+
+      const params = new URLSearchParams({ period: currentGbpPeriod });
+      if (currentGbpAccount) params.set('account', currentGbpAccount);
+      if (currentGbpLocation) params.set('location', currentGbpLocation);
+
+      try {
+        const res = await fetch(`/api/gbp?${params.toString()}`);
+        const data = await res.json().catch(() => ({}));
+
+        if (res.status === 401 || data.requiresGbpAuth) {
+          document.getElementById('gbp-connect-banner').style.display = 'block';
+          document.getElementById('gbp-status-badge').textContent = 'Reconnect Needed';
+          document.getElementById('gbp-status-badge').className = 'badge-tag';
+          if (dataWrap) dataWrap.style.display = 'none';
+          if (selectors) selectors.style.display = 'none';
+          showGbpAlert(data.error || 'Please reconnect your Google Business Profile account.');
+          return;
+        }
+        if (!res.ok) {
+          showGbpAlert(data.error || `Google Business Profile request failed (${res.status}).`);
+          return;
+        }
+
+        const accounts = Array.isArray(data.accounts) ? data.accounts : [];
+        const locations = Array.isArray(data.locations) ? data.locations : [];
+        const accSel = document.getElementById('gbp-account-select');
+        const locSel = document.getElementById('gbp-location-select');
+
+        if (accounts.length > 0 && selectors && accSel && locSel) {
+          selectors.style.display = 'block';
+          accSel.innerHTML = accounts.map(a => `<option value="${gbpEscape(a.name)}" ${data.selectedAccount && a.name === data.selectedAccount.name ? 'selected' : ''}>${gbpEscape(a.accountName)}</option>`).join('');
+          locSel.innerHTML = locations.length
+            ? locations.map(l => `<option value="${gbpEscape(l.name)}" ${data.selectedLocation && l.name === data.selectedLocation.name ? 'selected' : ''}>${gbpEscape(l.title)}</option>`).join('')
+            : '<option value="">No locations found</option>';
+          currentGbpAccount = (data.selectedAccount && data.selectedAccount.name) || '';
+          currentGbpLocation = (data.selectedLocation && data.selectedLocation.name) || '';
+        }
+
+        if (data.emptyReason) {
+          if (dataWrap) dataWrap.style.display = 'none';
+          showGbpAlert(data.message || 'No accessible Business Profile locations found.');
+          return;
+        }
+
+        if (dataWrap) dataWrap.style.display = 'block';
+        const m = data.metrics || {};
+        document.getElementById('gbp-impressions').textContent = formatNumber(m.impressionsTotal || 0);
+        document.getElementById('gbp-imp-breakdown').textContent = `Search: ${formatNumber(m.impressionsSearch || 0)} · Maps: ${formatNumber(m.impressionsMaps || 0)}`;
+        document.getElementById('gbp-website-clicks').textContent = formatNumber(m.websiteClicks || 0);
+        document.getElementById('gbp-call-clicks').textContent = formatNumber(m.callClicks || 0);
+        document.getElementById('gbp-directions').textContent = formatNumber(m.directionRequests || 0);
+        const pBadge = document.getElementById('gbp-period-badge');
+        if (pBadge && data.period) pBadge.textContent = data.period.label || currentGbpPeriod;
+
+        const loc = data.selectedLocation || {};
+        document.getElementById('gbp-open-status').textContent = loc.openStatus || 'ACTIVE';
+        const det = document.getElementById('gbp-profile-details');
+        if (det) {
+          det.innerHTML = [
+            `<div><strong style="color:#FFF;">Business:</strong> ${gbpEscape(loc.title || '—')}</div>`,
+            `<div><strong style="color:#FFF;">Category:</strong> ${gbpEscape(loc.primaryCategory || '—')}</div>`,
+            `<div><strong style="color:#FFF;">Address:</strong> ${gbpEscape(loc.address || '—')}</div>`,
+            `<div><strong style="color:#FFF;">Phone:</strong> ${gbpEscape(loc.primaryPhone || '—')}</div>`,
+            loc.websiteUri ? `<div><strong style="color:#FFF;">Website:</strong> <a href="${gbpEscape(loc.websiteUri)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent-color);">${gbpEscape(loc.websiteUri)}</a></div>` : '',
+            loc.mapsUri ? `<div><a href="${gbpEscape(loc.mapsUri)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="padding:5px 10px; font-size:0.75rem; margin-top:6px;">Open on Google Maps</a></div>` : ''
+          ].join('');
+        }
+
+        renderGbpDailyChart(data.daily || []);
+        if (Array.isArray(data.warnings) && data.warnings.length > 0) {
+          showGbpAlert(`Partial GBP data unavailable: ${data.warnings.map(w => w.report).join(', ')}.`);
+        }
+      } catch (err) {
+        console.error('GBP fetch error:', err);
+        showGbpAlert('Network error loading Google Business Profile data. GA4 and Search Console remain unaffected.');
+      }
+    }
+
+    function renderGbpDailyChart(daily) {
+      const ctx = document.getElementById('gbpDailyChart');
+      if (!ctx) return;
+      if (gbpDailyChartInstance) gbpDailyChartInstance.destroy();
+      gbpDailyChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: daily.map(d => d.date.slice(5)),
+          datasets: [
+            { label: 'Views', data: daily.map(d => d.impressions), borderColor: '#2EE6A6', backgroundColor: 'rgba(46,230,166,0.12)', borderWidth: 2, tension: 0.3, fill: true },
+            { label: 'Website Clicks', data: daily.map(d => d.websiteClicks), borderColor: '#38BDF8', borderWidth: 2, tension: 0.3, fill: false },
+            { label: 'Calls', data: daily.map(d => d.callClicks), borderColor: '#F59E0B', borderWidth: 2, tension: 0.3, fill: false }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#D6D3D1', font: { family: 'Montserrat', size: 11 } } } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: '#A8A29E', font: { family: 'Montserrat', size: 10 } } },
+            y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#A8A29E', precision: 0, font: { family: 'Montserrat', size: 10 } } }
+          }
+        }
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('#gbp-period-pills .pill-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = btn.dataset.gbpPeriod;
+          if (!p || p === currentGbpPeriod) return;
+          document.querySelectorAll('#gbp-period-pills .pill-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentGbpPeriod = p;
+          loadGbpData();
+        });
+      });
+      const rBtn = document.getElementById('btn-gbp-refresh');
+      if (rBtn) rBtn.addEventListener('click', () => loadGbpData());
+      const retryBtn = document.getElementById('btn-gbp-retry');
+      if (retryBtn) retryBtn.addEventListener('click', () => loadGbpData());
+      const accSel = document.getElementById('gbp-account-select');
+      if (accSel) accSel.addEventListener('change', (e) => { currentGbpAccount = e.target.value; currentGbpLocation = ''; loadGbpData(); });
+      const locSel = document.getElementById('gbp-location-select');
+      if (locSel) locSel.addEventListener('change', (e) => { currentGbpLocation = e.target.value; loadGbpData(); });
+    });
 
     function renderOverviewTrendChart(trends) {
       const ctx = document.getElementById('overviewTrendChart');
