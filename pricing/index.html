@@ -1707,9 +1707,14 @@
     inset: 0;
     z-index: 9999;
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: center;
     padding: 20px;
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
     background: rgba(5, 5, 5, 0.78);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
@@ -1726,9 +1731,10 @@
 
 .qb-scratch-modal {
     width: 100%;
-    max-width: 480px;
+    max-width: 500px;
+    margin: auto 0;
     border-radius: 24px;
-    padding: 32px 28px;
+    padding: 28px 26px;
     background: rgba(17, 17, 17, 0.76);
     backdrop-filter: blur(22px);
     -webkit-backdrop-filter: blur(22px);
@@ -1740,7 +1746,11 @@
     transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     position: relative;
     max-height: calc(100vh - 40px);
+    max-height: calc(100dvh - 40px);
     overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
 }
 .qb-modal-backdrop.is-open .qb-scratch-modal {
     transform: translateY(0) scale(1);
@@ -2021,15 +2031,41 @@
 }
 
 @media (max-width: 520px) {
+    .qb-modal-backdrop {
+        padding: 12px;
+        padding-bottom: max(16px, env(safe-area-inset-bottom));
+    }
     .qb-scratch-modal {
-        padding: 24px 18px;
+        padding: 22px 16px;
         border-radius: 20px;
+        max-height: calc(100vh - 24px);
+        max-height: calc(100dvh - 24px);
+    }
+    .qb-modal-top {
+        margin-bottom: 14px;
     }
     .qb-modal-title {
-        font-size: 1.32rem;
+        font-size: 1.28rem;
+    }
+    .qb-scratch-stage,
+    .qb-reward-reveal {
+        min-height: 144px;
     }
     .qb-reward-value {
-        font-size: 1.5rem;
+        font-size: 1.45rem;
+    }
+    .qb-summary-box {
+        padding: 14px;
+    }
+    .qb-summary-row {
+        font-size: 0.82rem;
+        gap: 8px;
+    }
+    .qb-summary-row.is-total {
+        font-size: 0.92rem;
+    }
+    .qb-summary-row.is-total strong {
+        font-size: 1.08rem;
     }
     .qb-reward-banner-metrics {
         width: 100%;
@@ -2278,50 +2314,6 @@
         <div style="display:flex; gap:10px; align-items:center;">
             <button type="button" class="btn-wizard btn-wizard-outline" id="wiz-prev" style="display:none;" onclick="wPrev()">Back</button>
             <button type="button" class="btn-wizard btn-wizard-primary" id="wiz-next" onclick="wNext()">Continue</button>
-        </div>
-    </div>
-</div>
-
-<!-- Scratch-Card Reward Modal (Strict minimal glassmorphism — no icons/emojis/decorations) -->
-<div class="qb-modal-backdrop" id="qb-reward-modal" role="dialog" aria-modal="true" aria-labelledby="qb-reward-heading" aria-hidden="true">
-    <div class="qb-scratch-modal" id="qb-scratch-dialog">
-        <div class="qb-modal-top">
-            <div>
-                <div class="qb-modal-eyebrow">Quote Estimate Ready</div>
-                <h3 class="qb-modal-title" id="qb-reward-heading">A little reward for you.</h3>
-                <p class="qb-modal-subtitle" id="qb-reward-subtitle">Scratch the card below to reveal your reward for this quote session.</p>
-            </div>
-            <button type="button" class="qb-modal-close" id="qb-modal-close" aria-label="Close reward card">&times;</button>
-        </div>
-
-        <div id="qb-live-status" class="visually-hidden" aria-live="polite"></div>
-
-        <div id="qb-state-box" class="qb-state-message" style="display:none;"></div>
-
-        <div id="qb-scratch-wrap">
-            <div class="qb-scratch-stage" id="qb-scratch-stage">
-                <div class="qb-reward-reveal" id="qb-reward-reveal" aria-hidden="true">
-                    <div class="qb-reward-value" id="qb-reward-value"></div>
-                    <div class="qb-reward-desc" id="qb-reward-desc"></div>
-                    <div class="qb-reward-meta" id="qb-reward-meta"></div>
-                </div>
-                <canvas class="qb-scratch-canvas" id="qb-scratch-canvas" aria-hidden="true"></canvas>
-            </div>
-
-            <div class="qb-scratch-controls" id="qb-scratch-controls">
-                <span class="qb-scratch-hint">Drag across the surface to reveal</span>
-                <button type="button" class="qb-reveal-a11y-btn" id="qb-reveal-btn">Reveal reward</button>
-            </div>
-        </div>
-
-        <div class="qb-summary-box" id="qb-modal-summary"></div>
-
-        <p class="qb-fine-print" id="qb-modal-fineprint">Percentage discounts apply to eligible service fees only. Advertising spend and third-party pass-through expenses are excluded. One reward per quote session; valid for 7 days. Cannot be stacked.</p>
-
-        <div class="qb-modal-actions">
-            <button type="button" class="btn-wizard btn-wizard-primary" id="qb-modal-continue" style="display:none;">Continue to Enquiry</button>
-            <button type="button" class="btn-wizard btn-wizard-outline" id="qb-modal-skip">Continue without scratching</button>
-            <button type="button" class="btn-wizard btn-wizard-outline" id="qb-modal-retry" style="display:none;">Try again</button>
         </div>
     </div>
 </div>
@@ -2663,13 +2655,18 @@ function qbGetFocusableElements(container) {
 function qbOpenModal() {
     const backdrop = document.getElementById('qb-reward-modal');
     if (!backdrop) return;
+    if (backdrop.parentElement !== document.body) {
+        document.body.appendChild(backdrop);
+    }
     qbState.lastFocusedEl = document.activeElement;
+    backdrop.scrollTop = 0;
+    const dialog = document.getElementById('qb-scratch-dialog');
+    if (dialog) dialog.scrollTop = 0;
     backdrop.classList.add('is-open');
     backdrop.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
 
     setTimeout(() => {
-        const dialog = document.getElementById('qb-scratch-dialog');
         if (dialog) {
             const focusable = qbGetFocusableElements(dialog);
             if (focusable.length) focusable[0].focus();
@@ -3621,6 +3618,50 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
   </script>
+
+<!-- Scratch-Card Reward Modal (Mounted directly on body so fixed positioning uses true viewport) -->
+<div class="qb-modal-backdrop" id="qb-reward-modal" role="dialog" aria-modal="true" aria-labelledby="qb-reward-heading" aria-hidden="true">
+    <div class="qb-scratch-modal" id="qb-scratch-dialog">
+        <div class="qb-modal-top">
+            <div>
+                <div class="qb-modal-eyebrow">Quote Estimate Ready</div>
+                <h3 class="qb-modal-title" id="qb-reward-heading">A little reward for you.</h3>
+                <p class="qb-modal-subtitle" id="qb-reward-subtitle">Scratch the card below to reveal your reward for this quote session.</p>
+            </div>
+            <button type="button" class="qb-modal-close" id="qb-modal-close" aria-label="Close reward card">&times;</button>
+        </div>
+
+        <div id="qb-live-status" class="visually-hidden" aria-live="polite"></div>
+
+        <div id="qb-state-box" class="qb-state-message" style="display:none;"></div>
+
+        <div id="qb-scratch-wrap">
+            <div class="qb-scratch-stage" id="qb-scratch-stage">
+                <div class="qb-reward-reveal" id="qb-reward-reveal" aria-hidden="true">
+                    <div class="qb-reward-value" id="qb-reward-value"></div>
+                    <div class="qb-reward-desc" id="qb-reward-desc"></div>
+                    <div class="qb-reward-meta" id="qb-reward-meta"></div>
+                </div>
+                <canvas class="qb-scratch-canvas" id="qb-scratch-canvas" aria-hidden="true"></canvas>
+            </div>
+
+            <div class="qb-scratch-controls" id="qb-scratch-controls">
+                <span class="qb-scratch-hint">Drag across the surface to reveal</span>
+                <button type="button" class="qb-reveal-a11y-btn" id="qb-reveal-btn">Reveal reward</button>
+            </div>
+        </div>
+
+        <div class="qb-summary-box" id="qb-modal-summary"></div>
+
+        <p class="qb-fine-print" id="qb-modal-fineprint">Percentage discounts apply to eligible service fees only. Advertising spend and third-party pass-through expenses are excluded. One reward per quote session; valid for 7 days. Cannot be stacked.</p>
+
+        <div class="qb-modal-actions">
+            <button type="button" class="btn-wizard btn-wizard-primary" id="qb-modal-continue" style="display:none;">Continue to Enquiry</button>
+            <button type="button" class="btn-wizard btn-wizard-outline" id="qb-modal-skip">Continue without scratching</button>
+            <button type="button" class="btn-wizard btn-wizard-outline" id="qb-modal-retry" style="display:none;">Try again</button>
+        </div>
+    </div>
+</div>
 
 </body>
 </html>

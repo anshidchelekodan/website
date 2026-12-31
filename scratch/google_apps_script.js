@@ -648,16 +648,45 @@ function handleQuoteSubmit(payload) {
     return { result: 'duplicate_submission', sameSubmissionReplay: false };
   }
 
-  // 2. Validate numeric quote math & 5% cap defensively
+  // 2. Validate numeric quote math, 5% cap, and multi-service ₹100 floor rounding defensively.
+  //    Discount Amount (column K) remains strictly the scratch-card discount only.
   const originalAmount = Number(lead.originalQuoteAmount);
   const discountAmount = Number(lead.discountAmount);
   const finalAmount = Number(lead.finalQuoteAmount);
+  const roundingAdjustment =
+    lead.roundingAdjustment === undefined || lead.roundingAdjustment === null || lead.roundingAdjustment === ''
+      ? 0
+      : Number(lead.roundingAdjustment);
+  const hasSelectedCount =
+    lead.selectedCount !== undefined && lead.selectedCount !== null && lead.selectedCount !== '';
+  const selectedCount = hasSelectedCount ? Number(lead.selectedCount) : null;
 
-  if (!isFinite(originalAmount) || originalAmount < 0 || !isFinite(discountAmount) || discountAmount < 0 || !isFinite(finalAmount) || finalAmount < 0) {
+  if (
+    !isFinite(originalAmount) || originalAmount < 0 ||
+    !isFinite(discountAmount) || discountAmount < 0 ||
+    !isFinite(finalAmount) || finalAmount < 0 ||
+    !isFinite(roundingAdjustment) || roundingAdjustment < 0 || roundingAdjustment >= 100 ||
+    Math.floor(roundingAdjustment) !== roundingAdjustment ||
+    (hasSelectedCount && (!isFinite(selectedCount) || selectedCount < 0))
+  ) {
     return { result: 'invalid_input', error: 'Invalid quote amounts.' };
   }
-  if (Math.round(originalAmount - discountAmount) !== Math.round(finalAmount)) {
+
+  const discountedAmount = Math.round(originalAmount - discountAmount);
+  if (hasSelectedCount && selectedCount < 2 && roundingAdjustment !== 0) {
+    return { result: 'invalid_discount', error: 'Rounding adjustment applies only when 2 or more services are selected.' };
+  }
+  if (discountedAmount <= 0 && roundingAdjustment !== 0) {
+    return { result: 'invalid_discount', error: 'Rounding adjustment cannot apply to a zero-amount quote.' };
+  }
+  if (Math.round(discountedAmount - roundingAdjustment) !== Math.round(finalAmount)) {
     return { result: 'invalid_discount', error: 'Final quote amount mismatch.' };
+  }
+  if (roundingAdjustment > 0 && Math.floor(discountedAmount / 100) * 100 !== Math.round(finalAmount)) {
+    return { result: 'invalid_discount', error: 'Multi-service rounding must floor discounted amount to the nearest 100.' };
+  }
+  if (hasSelectedCount && selectedCount >= 2 && discountedAmount > 0 && Math.floor(discountedAmount / 100) * 100 !== Math.round(finalAmount)) {
+    return { result: 'invalid_discount', error: 'Multi-service quote must be rounded down to the nearest 100.' };
   }
 
   // 3. Validate reward before recording anything
@@ -707,7 +736,7 @@ function handleQuoteSubmit(payload) {
       return { result: 'invalid_discount', error: 'Non-monetary rewards cannot deduct from quote total.' };
     }
   } else {
-    if (discountAmount !== 0 || Math.round(finalAmount) !== Math.round(originalAmount)) {
+    if (discountAmount !== 0 || Math.round(originalAmount - roundingAdjustment) !== Math.round(finalAmount)) {
       return { result: 'invalid_discount', error: 'Discount must be 0 when reward is Not Applicable.' };
     }
   }
