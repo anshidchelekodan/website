@@ -1921,6 +1921,7 @@
 .qb-summary-row strong {
     color: var(--text-primary);
     font-weight: 600;
+    white-space: nowrap;
 }
 .qb-summary-row.is-discount strong {
     color: var(--accent-color);
@@ -2440,8 +2441,13 @@ function qbComputeEstimate() {
         discountAmount = original > 0 ? Math.min(Math.round((original * discountPct) / 100), Math.floor((original * 5) / 100)) : 0;
     }
 
-    const finalAmount = Math.max(0, original - discountAmount);
-    return { original, hasCustom, selectedCount, discountPct, discountAmount, finalAmount, activeReward };
+    const discountedAmount = Math.max(0, original - discountAmount);
+    const roundingAdjustment =
+        selectedCount >= 2 && discountedAmount > 0
+            ? discountedAmount - Math.floor(discountedAmount / 100) * 100
+            : 0;
+    const finalAmount = discountedAmount - roundingAdjustment;
+    return { original, hasCustom, selectedCount, discountPct, discountAmount, discountedAmount, roundingAdjustment, finalAmount, activeReward };
 }
 
 function qbAnnounce(msg) {
@@ -2516,7 +2522,7 @@ function wCalc() {
     if (tv) tv.innerText = finalStr;
     if (lcv) lcv.innerText = finalStr;
     if (to) {
-        if (est.discountAmount > 0) {
+        if (est.discountAmount > 0 || est.roundingAdjustment > 0) {
             to.innerText = 'Original ' + origStr;
             to.classList.add('is-visible');
         } else {
@@ -2553,6 +2559,13 @@ function wCalc() {
         </div>`;
     }
 
+    if (est.roundingAdjustment > 0) {
+        cartHtml += `<div class="wiz-cart-item">
+            <span class="wiz-cart-item-title" style="color:var(--text-secondary);">Multi-service rounding</span>
+            <span class="wiz-cart-item-val" style="color:var(--accent-color);">-${qbFormatINR(est.roundingAdjustment)}</span>
+        </div>`;
+    }
+
     const cartEl = document.getElementById('wiz-live-cart-content');
     if (cartEl) {
         if (cartHtml === '') cartHtml = '<div style="color:rgba(255,255,255,0.4); text-align:center; padding:20px 0; font-size:0.9rem;">Select services to see estimate</div>';
@@ -2569,22 +2582,30 @@ function qbRenderStep3Banner() {
 
     if (est.activeReward) {
         const origStr = qbFormatINR(est.original) + (est.hasCustom ? ' +' : '');
+        const afterDiscStr = qbFormatINR(est.discountedAmount) + (est.hasCustom ? ' +' : '');
         const finalStr = qbFormatINR(est.finalAmount) + (est.hasCustom ? ' +' : '');
-        const subText = est.discountAmount > 0
-            ? 'Valid until ' + qbFormatDate(est.activeReward.expiresAt) + '. Service fees only.'
-            : (est.discountPct > 0 && est.hasCustom
-                ? est.discountPct + '% applies to eligible service fees in your final custom quote.'
-                : 'Valid until ' + qbFormatDate(est.activeReward.expiresAt) + '. Non-monetary reward (₹0 deducted).');
+        const subParts = [];
+        if (est.discountAmount > 0) {
+            subParts.push('Valid until ' + qbFormatDate(est.activeReward.expiresAt) + '. Service fees only.');
+        } else if (est.discountPct > 0 && est.hasCustom) {
+            subParts.push(est.discountPct + '% applies to eligible service fees in your final custom quote.');
+        } else {
+            subParts.push('Valid until ' + qbFormatDate(est.activeReward.expiresAt) + '. Non-monetary reward (₹0 deducted).');
+        }
+        if (est.roundingAdjustment > 0) {
+            subParts.push('Multi-service estimate rounded down to nearest ₹100.');
+        }
         banner.innerHTML = `
             <div class="qb-reward-banner-main">
                 <span class="qb-reward-banner-label">Reward Applied</span>
                 <span class="qb-reward-banner-text">${qbEscapeHtml(est.activeReward.description)}</span>
-                <span class="qb-reward-banner-sub">${qbEscapeHtml(subText)}</span>
+                <span class="qb-reward-banner-sub">${qbEscapeHtml(subParts.join(' '))}</span>
             </div>
             <div class="qb-reward-banner-metrics">
                 <div class="qb-metric-col"><span>Original</span><strong>${origStr}</strong></div>
-                ${est.discountAmount > 0 ? `<div class="qb-metric-col"><span>Savings</span><strong>-${qbFormatINR(est.discountAmount)}</strong></div>` : ''}
-                <div class="qb-metric-col is-final"><span>Discounted</span><strong>${finalStr}</strong></div>
+                ${est.discountAmount > 0 ? `<div class="qb-metric-col"><span>Reward Discount</span><strong>-${qbFormatINR(est.discountAmount)}</strong></div>` : ''}
+                ${est.roundingAdjustment > 0 ? `<div class="qb-metric-col"><span>After Discount</span><strong>${afterDiscStr}</strong></div><div class="qb-metric-col"><span>Rounding</span><strong>-${qbFormatINR(est.roundingAdjustment)}</strong></div>` : ''}
+                <div class="qb-metric-col is-final"><span>Final</span><strong>${finalStr}</strong></div>
             </div>
         `;
         banner.classList.add('is-visible');
@@ -2609,20 +2630,26 @@ function qbRenderStep3Banner() {
 }
 
 function qbRenderSummaryHtml(reward, est) {
-    const origStr = qbFormatINR(est.original) + (est.hasCustom ? ' +' : '');
-    const finalStr = qbFormatINR(est.finalAmount) + (est.hasCustom ? ' +' : '');
-    const rewardLine = reward
+    const customOnly = est.original === 0 && est.hasCustom;
+    const origStr = customOnly ? 'Custom' : qbFormatINR(est.original) + (est.hasCustom ? ' +' : '');
+    const afterDiscStr = customOnly ? 'Custom' : qbFormatINR(est.discountedAmount) + (est.hasCustom ? ' +' : '');
+    const finalStr = customOnly ? 'Custom Quote' : qbFormatINR(est.finalAmount) + (est.hasCustom ? ' +' : '');
+    const rewardName = reward ? reward.label : 'Not Applicable';
+    const discountLine = reward
         ? (est.discountAmount > 0
             ? `-${qbFormatINR(est.discountAmount)} (${est.discountPct}%)`
             : reward.discountPercent > 0 && est.hasCustom
                 ? `${reward.discountPercent}% on final custom fee`
                 : '₹0 (non-monetary)')
-        : 'Not Applicable';
+        : '₹0';
 
     return `
-        <div class="qb-summary-row"><span>Original Estimate</span><strong>${origStr}</strong></div>
-        <div class="qb-summary-row is-discount"><span>Reward</span><strong>${qbEscapeHtml(rewardLine)}</strong></div>
-        <div class="qb-summary-row is-total"><span>Discounted Estimate</span><strong>${finalStr}</strong></div>
+        <div class="qb-summary-row"><span>Original Quote Amount</span><strong>${origStr}</strong></div>
+        <div class="qb-summary-row is-discount"><span>Scratch-card Reward</span><strong>${qbEscapeHtml(rewardName)}</strong></div>
+        <div class="qb-summary-row is-discount"><span>Scratch-card Discount</span><strong>${qbEscapeHtml(discountLine)}</strong></div>
+        <div class="qb-summary-row"><span>Amount After Scratch-card Discount</span><strong>${afterDiscStr}</strong></div>
+        ${est.roundingAdjustment > 0 ? `<div class="qb-summary-row is-discount"><span>Multi-service Rounding Adjustment</span><strong>-${qbFormatINR(est.roundingAdjustment)}</strong></div>` : ''}
+        <div class="qb-summary-row is-total"><span>Final Estimated Amount</span><strong>${finalStr}</strong></div>
     `;
 }
 
@@ -3109,24 +3136,36 @@ function wUpdateUI() {
         });
         if (html === '') html = '<div style="color:rgba(255,255,255,0.5);">No services selected.</div>';
 
-        const origStr = qbFormatINR(est.original) + (est.hasCustom ? ' +' : '');
-        const finalStr = qbFormatINR(est.finalAmount) + (est.hasCustom ? ' +' : '');
+        const customOnly = est.original === 0 && est.hasCustom;
+        const origStr = customOnly ? 'Custom' : qbFormatINR(est.original) + (est.hasCustom ? ' +' : '');
+        const afterDiscStr = customOnly ? 'Custom' : qbFormatINR(est.discountedAmount) + (est.hasCustom ? ' +' : '');
+        const finalStr = customOnly ? 'Custom Quote' : qbFormatINR(est.finalAmount) + (est.hasCustom ? ' +' : '');
 
         html += '<div class="review-summary-divider">';
-        html += `<div class="review-item"><span class="review-title">Original Estimate</span><span class="review-val" style="color:var(--text-primary);">${origStr}</span></div>`;
+        html += `<div class="review-item"><span class="review-title">Original Quote Amount</span><span class="review-val" style="color:var(--text-primary);">${origStr}</span></div>`;
         if (est.activeReward) {
-            const rewardVal = est.discountAmount > 0
+            const rewardDiscVal = est.discountAmount > 0
                 ? '-' + qbFormatINR(est.discountAmount) + ' (' + est.discountPct + '%)'
                 : (est.discountPct > 0 && est.hasCustom
                     ? est.discountPct + '% on custom fee'
                     : '₹0 (non-monetary)');
-            html += `<div class="review-item is-discount"><span class="review-title">Reward (${qbEscapeHtml(est.activeReward.label)} · ${qbEscapeHtml(est.activeReward.rewardId)})</span><span class="review-val">${qbEscapeHtml(rewardVal)}</span></div>`;
-            html += `<div class="review-item is-final"><span class="review-title">Discounted Estimate</span><span class="review-val">${finalStr}</span></div>`;
-            html += `<div class="review-note">${qbEscapeHtml(est.activeReward.eligibilityNote)} Valid until ${qbEscapeHtml(qbFormatDate(est.activeReward.expiresAt))}.</div>`;
+            html += `<div class="review-item is-discount"><span class="review-title">Scratch-card Reward (${qbEscapeHtml(est.activeReward.rewardId)})</span><span class="review-val">${qbEscapeHtml(est.activeReward.label)}</span></div>`;
+            html += `<div class="review-item is-discount"><span class="review-title">Scratch-card Discount</span><span class="review-val">${qbEscapeHtml(rewardDiscVal)}</span></div>`;
+            html += `<div class="review-item"><span class="review-title">Amount After Scratch-card Discount</span><span class="review-val" style="color:var(--text-primary);">${afterDiscStr}</span></div>`;
+            if (est.roundingAdjustment > 0) {
+                html += `<div class="review-item is-discount"><span class="review-title">Multi-service Rounding Adjustment</span><span class="review-val">-${qbFormatINR(est.roundingAdjustment)}</span></div>`;
+            }
+            html += `<div class="review-item is-final"><span class="review-title">Final Estimated Amount</span><span class="review-val">${finalStr}</span></div>`;
+            html += `<div class="review-note">${qbEscapeHtml(est.activeReward.eligibilityNote)} Valid until ${qbEscapeHtml(qbFormatDate(est.activeReward.expiresAt))}.${est.roundingAdjustment > 0 ? ' Multi-service estimate rounded down to the nearest ₹100 after applying the discount.' : ''}</div>`;
         } else {
-            html += `<div class="review-item"><span class="review-title">Reward Status</span><span class="review-val" style="color:var(--text-secondary);">Not Applicable</span></div>`;
-            html += `<div class="review-item is-final"><span class="review-title">Final Estimate</span><span class="review-val">${origStr}</span></div>`;
-            html += `<div class="review-note">Percentage discounts apply to eligible service fees only. Advertising spend and third-party pass-through expenses are excluded.</div>`;
+            html += `<div class="review-item"><span class="review-title">Scratch-card Reward</span><span class="review-val" style="color:var(--text-secondary);">Not Applicable</span></div>`;
+            html += `<div class="review-item"><span class="review-title">Scratch-card Discount</span><span class="review-val" style="color:var(--text-secondary);">₹0</span></div>`;
+            html += `<div class="review-item"><span class="review-title">Amount After Scratch-card Discount</span><span class="review-val" style="color:var(--text-primary);">${afterDiscStr}</span></div>`;
+            if (est.roundingAdjustment > 0) {
+                html += `<div class="review-item is-discount"><span class="review-title">Multi-service Rounding Adjustment</span><span class="review-val">-${qbFormatINR(est.roundingAdjustment)}</span></div>`;
+            }
+            html += `<div class="review-item is-final"><span class="review-title">Final Estimated Amount</span><span class="review-val">${finalStr}</span></div>`;
+            html += `<div class="review-note">Percentage discounts apply to eligible service fees only. Advertising spend and third-party pass-through expenses are excluded.${est.roundingAdjustment > 0 ? ' Multi-service estimate rounded down to the nearest ₹100.' : ''}</div>`;
         }
         html += '</div>';
 
@@ -3250,15 +3289,26 @@ async function wNext() {
 
             const summaryEl = document.getElementById('qb-success-summary');
             if (summaryEl && data.pricing) {
-                const origStr = qbFormatINR(data.pricing.originalAmount) + (data.pricing.hasCustom ? ' +' : '');
-                const finalStr = qbFormatINR(data.pricing.finalAmount) + (data.pricing.hasCustom ? ' +' : '');
+                const customOnly = data.pricing.originalAmount === 0 && data.pricing.hasCustom;
+                const origStr = customOnly ? 'Custom' : qbFormatINR(data.pricing.originalAmount) + (data.pricing.hasCustom ? ' +' : '');
+                const afterDiscVal = data.pricing.discountedAmount !== undefined
+                    ? Number(data.pricing.discountedAmount)
+                    : Math.max(0, Number(data.pricing.originalAmount) - (Number(data.pricing.discountAmount) || 0));
+                const afterDiscStr = customOnly ? 'Custom' : qbFormatINR(afterDiscVal) + (data.pricing.hasCustom ? ' +' : '');
+                const roundingAdj = Number(data.pricing.roundingAdjustment) || 0;
+                const finalStr = customOnly ? 'Custom Quote' : qbFormatINR(data.pricing.finalAmount) + (data.pricing.hasCustom ? ' +' : '');
+                const discStr = data.pricing.discountAmount > 0
+                    ? `-${qbFormatINR(data.pricing.discountAmount)}`
+                    : (data.rewardStatus === 'Redeemed' ? '₹0 (non-monetary)' : '₹0');
                 summaryEl.innerHTML = `
                     ${data.quoteId ? `<div class="qb-summary-row"><span>Quotation ID</span><strong>${qbEscapeHtml(data.quoteId)}</strong></div>` : ''}
-                    <div class="qb-summary-row"><span>Original Estimate</span><strong>${origStr}</strong></div>
-                    <div class="qb-summary-row is-discount"><span>Reward Status</span><strong>${qbEscapeHtml(data.rewardStatus || 'Not Applicable')}</strong></div>
-                    ${data.pricing.discountAmount > 0 ? `<div class="qb-summary-row is-discount"><span>Discount Applied</span><strong>-${qbFormatINR(data.pricing.discountAmount)}</strong></div>` : ''}
+                    <div class="qb-summary-row"><span>Original Quote Amount</span><strong>${origStr}</strong></div>
+                    <div class="qb-summary-row is-discount"><span>Scratch-card Reward</span><strong>${qbEscapeHtml(data.reward && data.reward.label ? data.reward.label : (data.rewardStatus || 'Not Applicable'))}</strong></div>
+                    <div class="qb-summary-row is-discount"><span>Scratch-card Discount</span><strong>${qbEscapeHtml(discStr)}</strong></div>
+                    <div class="qb-summary-row"><span>Amount After Scratch-card Discount</span><strong>${afterDiscStr}</strong></div>
+                    ${roundingAdj > 0 ? `<div class="qb-summary-row is-discount"><span>Multi-service Rounding Adjustment</span><strong>-${qbFormatINR(roundingAdj)}</strong></div>` : ''}
                     ${data.reward && data.reward.rewardId ? `<div class="qb-summary-row"><span>Reward Reference</span><strong>${qbEscapeHtml(data.reward.rewardId)}</strong></div>` : ''}
-                    <div class="qb-summary-row is-total"><span>Final Estimate</span><strong>${finalStr}</strong></div>
+                    <div class="qb-summary-row is-total"><span>Final Estimated Amount</span><strong>${finalStr}</strong></div>
                 `;
                 summaryEl.classList.add('is-visible');
             }

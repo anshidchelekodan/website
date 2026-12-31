@@ -465,11 +465,21 @@ function calculateQuotePricing(rawSelections, reward = null, options = {}) {
     }
   }
 
-  const finalAmount = Math.max(0, originalAmount - discountAmount);
+  const discountedAmount = Math.max(0, originalAmount - discountAmount);
+  const roundingAdjustment =
+    selectedCount >= 2 && discountedAmount > 0
+      ? discountedAmount - Math.floor(discountedAmount / 100) * 100
+      : 0;
+  const finalAmount = discountedAmount - roundingAdjustment;
 
-  // Guard invariant: discount must never exceed 5% of eligible service fees
+  // Guard invariants:
+  // 1) Discount must never exceed 5% of eligible service fees.
+  // 2) Multi-service rounding adjustment is strictly 0..99 and never applied to < 2 services.
   if (eligibleSubtotal > 0 && discountAmount > Math.floor((eligibleSubtotal * MAX_DISCOUNT_PERCENT) / 100)) {
     throw new QuoteRewardError('Discount validation invariant violated.', 500, 'PRICING_INVARIANT');
+  }
+  if (roundingAdjustment < 0 || roundingAdjustment >= 100 || (selectedCount < 2 && roundingAdjustment !== 0)) {
+    throw new QuoteRewardError('Rounding validation invariant violated.', 500, 'PRICING_INVARIANT');
   }
 
   return {
@@ -482,6 +492,8 @@ function calculateQuotePricing(rawSelections, reward = null, options = {}) {
     excludedPassThrough,
     discountPercent: effectivePercent,
     discountAmount,
+    discountedAmount,
+    roundingAdjustment,
     finalAmount,
     discountAppliesToCustomNote,
     exclusionNotice: EXCLUSION_NOTICE
@@ -1175,14 +1187,22 @@ function buildLeadMessage(customer, pricing, rewardSummary) {
   if (rewardSummary.rewardStatus === 'Redeemed') {
     details += `\nReward Applied: ${rewardSummary.rewardDescription} (${rewardSummary.rewardId})`;
     if (rewardSummary.discountAmount > 0) {
-      details += `\nDiscount Amount: -INR ${rewardSummary.discountAmount.toLocaleString('en-IN')} (${rewardSummary.rewardPercentage}% on eligible service fees)`;
+      details += `\nScratch-card Discount: -INR ${rewardSummary.discountAmount.toLocaleString('en-IN')} (${rewardSummary.rewardPercentage}% on eligible service fees)`;
+    }
+    details += `\nAmount After Scratch-card Discount: INR ${pricing.discountedAmount.toLocaleString('en-IN')}${pricing.hasCustom ? ' +' : ''}`;
+    if (pricing.roundingAdjustment > 0) {
+      details += `\nMulti-service Rounding Adjustment: -INR ${pricing.roundingAdjustment.toLocaleString('en-IN')}`;
     }
     details += `\nFinal Estimate: INR ${rewardSummary.finalQuoteAmount.toLocaleString('en-IN')}${pricing.hasCustom ? ' +' : ''}`;
     details += `\nReward Status: Redeemed`;
     details += `\nReward Expiry Date: ${rewardSummary.rewardExpiryDate}`;
   } else {
     details += `\nReward Status: Not Applicable`;
-    details += `\nFinal Estimate: INR ${pricing.originalAmount.toLocaleString('en-IN')}${pricing.hasCustom ? ' +' : ''}`;
+    if (pricing.roundingAdjustment > 0) {
+      details += `\nAmount After Scratch-card Discount: INR ${pricing.discountedAmount.toLocaleString('en-IN')}${pricing.hasCustom ? ' +' : ''}`;
+      details += `\nMulti-service Rounding Adjustment: -INR ${pricing.roundingAdjustment.toLocaleString('en-IN')}`;
+    }
+    details += `\nFinal Estimate: INR ${rewardSummary.finalQuoteAmount.toLocaleString('en-IN')}${pricing.hasCustom ? ' +' : ''}`;
   }
   if (customer.company) {
     details += `\nCompany/Website: ${customer.company}`;

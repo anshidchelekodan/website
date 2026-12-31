@@ -135,9 +135,20 @@ function issuePdfToken(snapshot) {
         }))
       : [],
     hasCustom: Boolean(snapshot.hasCustom),
+    selectedCount:
+      snapshot.selectedCount !== undefined
+        ? Number(snapshot.selectedCount) || 0
+        : Array.isArray(snapshot.items)
+          ? snapshot.items.length
+          : 0,
     originalAmount: Number(snapshot.originalAmount) || 0,
     discountPercent: Math.min(Number(snapshot.discountPercent) || 0, MAX_DISCOUNT_PERCENT),
     discountAmount: Number(snapshot.discountAmount) || 0,
+    discountedAmount:
+      snapshot.discountedAmount !== undefined
+        ? Number(snapshot.discountedAmount) || 0
+        : Math.max(0, (Number(snapshot.originalAmount) || 0) - (Number(snapshot.discountAmount) || 0)),
+    roundingAdjustment: Number(snapshot.roundingAdjustment) || 0,
     finalAmount: Number(snapshot.finalAmount) || 0,
     rewardStatus: snapshot.rewardStatus === 'Redeemed' ? 'Redeemed' : 'Not Applicable',
     reward: snapshot.reward
@@ -180,13 +191,30 @@ function verifyPdfToken(token) {
       'PDF_TOKEN_EXPIRED'
     );
   }
-  // Defensive pricing invariant check
+  // Defensive pricing invariant check (backward-compatible with tokens lacking roundingAdjustment)
+  const roundingAdjustment =
+    parsed.roundingAdjustment === undefined || parsed.roundingAdjustment === null
+      ? 0
+      : Number(parsed.roundingAdjustment);
+  const discountedAmount = Math.round(parsed.originalAmount - parsed.discountAmount);
+  const hasSelectedCount = parsed.selectedCount !== undefined && parsed.selectedCount !== null;
+  const selectedCount = hasSelectedCount ? Number(parsed.selectedCount) : null;
+
   if (
     parsed.discountPercent > MAX_DISCOUNT_PERCENT ||
-    Math.round(parsed.originalAmount - parsed.discountAmount) !== Math.round(parsed.finalAmount)
+    !Number.isFinite(roundingAdjustment) ||
+    roundingAdjustment < 0 ||
+    roundingAdjustment >= 100 ||
+    Math.floor(roundingAdjustment) !== roundingAdjustment ||
+    (hasSelectedCount && (!Number.isFinite(selectedCount) || (selectedCount < 2 && roundingAdjustment !== 0))) ||
+    (discountedAmount <= 0 && roundingAdjustment !== 0) ||
+    Math.round(discountedAmount - roundingAdjustment) !== Math.round(parsed.finalAmount) ||
+    (roundingAdjustment > 0 && Math.floor(discountedAmount / 100) * 100 !== Math.round(parsed.finalAmount))
   ) {
     throw new QuoteRewardError('Quotation pricing integrity check failed.', 403, 'INVALID_PDF_TOKEN');
   }
+  parsed.discountedAmount = Math.max(0, discountedAmount);
+  parsed.roundingAdjustment = roundingAdjustment;
   return parsed;
 }
 
@@ -643,10 +671,19 @@ async function generateQuotationPdfBuffer(data) {
   const rewardDesc = hasReward ? clean(rewardObj.description, 120) : 'No scratch-card reward applied.';
   const nonMonetary = isNonMonetaryReward(rewardObj, data.discountPercent, data.discountAmount);
   const customOnly = data.originalAmount === 0 && data.hasCustom;
+  const roundingAdj = Number(data.roundingAdjustment) || 0;
+  const afterDiscountVal =
+    data.discountedAmount !== undefined
+      ? Number(data.discountedAmount)
+      : Math.max(0, Number(data.originalAmount) - Number(data.discountAmount));
 
   const origStr = customOnly
     ? 'Custom'
     : clean(formatINR(data.originalAmount) + (data.hasCustom ? ' +' : ''), 32);
+  const afterDiscStr = customOnly
+    ? 'Custom'
+    : clean(formatINR(afterDiscountVal) + (data.hasCustom ? ' +' : ''), 32);
+  const roundStr = clean(`- ${formatINR(roundingAdj)}`, 32);
   const finalStr = customOnly
     ? 'Custom Quote'
     : clean(formatINR(data.finalAmount) + (data.hasCustom ? ' +' : ''), 32);
@@ -656,14 +693,14 @@ async function generateQuotationPdfBuffer(data) {
       ? '₹0 (Non-monetary)'
       : '₹0';
 
-  const summaryBlockHeight = 148;
+  const summaryBlockHeight = roundingAdj > 0 ? 156 : 140;
   await ensureSpace(summaryBlockHeight, false);
 
   y = drawSectionHeading(page, 'PRICING SUMMARY', y);
   const summaryTopY = y;
 
   // Left column: Scratch-card reward details (no heavy box — open clean typography)
-  const rewardColW = 192;
+  const rewardColW = 186;
   let ry = summaryTopY - 4;
   drawTrackedText(page, hasReward ? 'REWARD BENEFIT' : 'REWARD STATUS', {
     x: LH_MARGIN_X,
@@ -677,50 +714,57 @@ async function generateQuotationPdfBuffer(data) {
   page.drawText(rewardName, {
     x: LH_MARGIN_X,
     y: ry,
-    size: 9.8,
+    size: 9.6,
     font: fonts.semibold,
     color: COL_CHARCOAL
   });
   ry -= 13;
-  const rDescLines = wrapText(rewardDesc, fonts.regular, 8.1, rewardColW, supportedGlyphs);
+  const rDescLines = wrapText(rewardDesc, fonts.regular, 8.0, rewardColW, supportedGlyphs);
   for (const ln of rDescLines.slice(0, 3)) {
-    page.drawText(ln, { x: LH_MARGIN_X, y: ry, size: 8.1, font: fonts.regular, color: COL_BODY });
+    page.drawText(ln, { x: LH_MARGIN_X, y: ry, size: 8.0, font: fonts.regular, color: COL_BODY });
     ry -= 11;
   }
   if (hasReward) {
     if (nonMonetary) {
-      for (const ln of wrapText('Included as a complimentary value-add. No monetary deduction from estimate.', fonts.medium, 7.4, rewardColW, supportedGlyphs).slice(0, 2)) {
-        page.drawText(ln, { x: LH_MARGIN_X, y: ry, size: 7.4, font: fonts.medium, color: COL_RED });
+      for (const ln of wrapText('Included as a complimentary value-add. No monetary deduction from estimate.', fonts.medium, 7.3, rewardColW, supportedGlyphs).slice(0, 2)) {
+        page.drawText(ln, { x: LH_MARGIN_X, y: ry, size: 7.3, font: fonts.medium, color: COL_RED });
         ry -= 10;
       }
     } else if (customOnly && data.discountPercent > 0) {
-      for (const ln of wrapText(`${data.discountPercent}% applies to eligible service fees once custom scope is finalized.`, fonts.medium, 7.4, rewardColW, supportedGlyphs).slice(0, 2)) {
-        page.drawText(ln, { x: LH_MARGIN_X, y: ry, size: 7.4, font: fonts.medium, color: COL_RED });
+      for (const ln of wrapText(`${data.discountPercent}% applies to eligible service fees once custom scope is finalized.`, fonts.medium, 7.3, rewardColW, supportedGlyphs).slice(0, 2)) {
+        page.drawText(ln, { x: LH_MARGIN_X, y: ry, size: 7.3, font: fonts.medium, color: COL_RED });
         ry -= 10;
       }
     }
     ry -= 2;
     page.drawText(clean(`Ref: ${rewardObj.rewardId}`, 40), {
-      x: LH_MARGIN_X, y: ry, size: 7.3, font: fonts.medium, color: COL_MUTED
+      x: LH_MARGIN_X, y: ry, size: 7.2, font: fonts.medium, color: COL_MUTED
     });
     ry -= 10;
     if (rewardValidUntilStr) {
       page.drawText(clean(`Valid until: ${rewardValidUntilStr}`, 40), {
-        x: LH_MARGIN_X, y: ry, size: 7.3, font: fonts.regular, color: COL_MUTED
+        x: LH_MARGIN_X, y: ry, size: 7.2, font: fonts.regular, color: COL_MUTED
       });
       ry -= 10;
     }
   }
+  if (roundingAdj > 0) {
+    ry -= 2;
+    for (const ln of wrapText('Multi-service quote rounded down to nearest ₹100 after discount.', fonts.regular, 7.1, rewardColW, supportedGlyphs).slice(0, 2)) {
+      page.drawText(ln, { x: LH_MARGIN_X, y: ry, size: 7.1, font: fonts.regular, color: COL_MUTED });
+      ry -= 9.5;
+    }
+  }
 
-  // Right column: Aligned ledger rows + prominent FINAL ESTIMATE bar
-  const ledgerW = 262;
+  // Right column: Aligned ledger rows + prominent FINAL ESTIMATED AMOUNT bar
+  const ledgerW = 272;
   const ledgerX = LH_RIGHT_X - ledgerW;
   let ly = summaryTopY - 4;
 
   const drawLedgerRow = (label, value, opts = {}) => {
     const lblFont = opts.bold ? fonts.semibold : fonts.medium;
     const valFont = opts.bold ? fonts.bold : fonts.semibold;
-    const sz = opts.size || 8.8;
+    const sz = opts.size || 8.3;
     page.drawText(label, {
       x: ledgerX,
       y: ly,
@@ -737,25 +781,34 @@ async function generateQuotationPdfBuffer(data) {
       font: valFont,
       color: opts.valueColor || COL_CHARCOAL
     });
-    ly -= opts.step || 19;
+    ly -= opts.step || 15.5;
   };
 
   drawLedgerRow('Original Quote Amount', origStr);
   drawLedgerRow(
-    'Reward',
-    hasReward
-      ? (data.discountPercent > 0 ? `${rewardName}` : rewardName)
-      : 'Not Applicable',
-    { valueColor: hasReward ? COL_CHARCOAL : COL_MUTED, size: 8.4 }
-  );
-  drawLedgerRow(
-    data.discountPercent > 0 ? `Discount Amount (${data.discountPercent}%)` : 'Discount Amount',
+    data.discountPercent > 0 ? `Scratch-card Discount (${data.discountPercent}%)` : 'Scratch-card Discount',
     discStr,
     {
-      valueColor: data.discountAmount > 0 ? COL_RED : COL_MUTED,
-      step: 14
+      valueColor: data.discountAmount > 0 ? COL_RED : COL_MUTED
     }
   );
+  drawLedgerRow(
+    'Amount After Scratch-card Discount',
+    afterDiscStr,
+    {
+      step: roundingAdj > 0 ? 15.5 : 13
+    }
+  );
+  if (roundingAdj > 0) {
+    drawLedgerRow(
+      'Multi-service Rounding Adjustment',
+      roundStr,
+      {
+        valueColor: COL_RED,
+        step: 13
+      }
+    );
+  }
 
   // Subtle rule before prominent final estimate bar
   page.drawLine({
@@ -765,8 +818,8 @@ async function generateQuotationPdfBuffer(data) {
     color: COL_RULE
   });
 
-  const barH = 36;
-  const barTopY = ly - 6;
+  const barH = 34;
+  const barTopY = ly - 5;
   page.drawRectangle({
     x: ledgerX,
     y: barTopY - barH,
@@ -783,19 +836,19 @@ async function generateQuotationPdfBuffer(data) {
     color: COL_RED
   });
 
-  drawTrackedText(page, 'FINAL ESTIMATE', {
-    x: ledgerX + 14,
-    y: barTopY - 21.5,
-    size: 8.6,
+  drawTrackedText(page, 'FINAL ESTIMATED AMOUNT', {
+    x: ledgerX + 12,
+    y: barTopY - 20.5,
+    size: 7.4,
     font: fonts.bold,
     color: COL_WHITE,
-    tracking: 0.9
+    tracking: 0.4
   });
-  const finalW = fonts.bold.widthOfTextAtSize(finalStr, 13.5);
+  const finalW = fonts.bold.widthOfTextAtSize(finalStr, 12.8);
   page.drawText(finalStr, {
-    x: LH_RIGHT_X - 12 - finalW,
-    y: barTopY - 22.5,
-    size: 13.5,
+    x: LH_RIGHT_X - 11 - finalW,
+    y: barTopY - 21.5,
+    size: 12.8,
     font: fonts.bold,
     color: COL_WHITE
   });
