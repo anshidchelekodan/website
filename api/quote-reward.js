@@ -24,6 +24,7 @@ const {
   requireQuoteSessionId,
   isValidUuidV4,
   calculateQuotePricing,
+  resolveFreeAddonDescription,
   rollRewardCandidate,
   isRewardExpired,
   toPublicReward,
@@ -150,7 +151,7 @@ module.exports = async function handler(req, res) {
       }
 
       // Generate CSPRNG candidate; repository guarantees idempotency under lock.
-      const candidate = rollRewardCandidate(quoteSessionId);
+      const candidate = rollRewardCandidate(quoteSessionId, basePricing.selections);
       const { reward, isNew } = await repoGetOrCreateReward(quoteSessionId, candidate, clientIpHash);
 
       // Ensure cookie matches persisted session
@@ -159,12 +160,16 @@ module.exports = async function handler(req, res) {
 
       // Compute authoritative pricing using persisted reward (no client trust)
       const pricing = calculateQuotePricing(basePricing.selections, reward);
+      const publicReward = toPublicReward(reward);
+      if (publicReward.type === 'FREE_ADDON') {
+        publicReward.description = resolveFreeAddonDescription(basePricing.selections);
+      }
 
       return res.status(200).json({
         ok: true,
         isNew,
         quoteSessionId: reward.quoteSessionId,
-        reward: toPublicReward(reward),
+        reward: publicReward,
         rewardToken,
         pricing
       });
@@ -196,11 +201,15 @@ module.exports = async function handler(req, res) {
       const pricing = body.selections
         ? calculateQuotePricing(body.selections, updated)
         : null;
+      const publicReward = toPublicReward(updated);
+      if (publicReward.type === 'FREE_ADDON' && pricing) {
+        publicReward.description = resolveFreeAddonDescription(pricing.selections);
+      }
 
       return res.status(200).json({
         ok: true,
         quoteSessionId: updated.quoteSessionId,
-        reward: toPublicReward(updated),
+        reward: publicReward,
         rewardToken: freshToken,
         pricing
       });

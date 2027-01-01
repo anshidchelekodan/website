@@ -26,8 +26,10 @@ const {
   getBridgeSecret,
   requireQuoteSessionId,
   requireSubmissionId,
+  isExcludedTestEmail,
   validateCustomerDetails,
   calculateQuotePricing,
+  resolveFreeAddonDescription,
   normalizeRewardRecord,
   isRewardExpired,
   toPublicReward,
@@ -121,7 +123,7 @@ module.exports = async function handler(req, res) {
               ? `${pricing.discountPercent}% off eligible service fees`
               : validatedReward.type === 'FREE_CONSULT'
                 ? 'Complimentary 1-on-1 strategy consultation'
-                : 'Complimentary basic tracking & SEO readiness check',
+                : resolveFreeAddonDescription(pricing.selections),
           rewardPercentage: pricing.discountPercent > 0 ? pricing.discountPercent : '',
           originalQuoteAmount: pricing.originalAmount,
           discountAmount: pricing.discountAmount,
@@ -149,6 +151,68 @@ module.exports = async function handler(req, res) {
 
     const message = buildLeadMessage(customer, pricing, rewardSummary);
     const submittedAt = new Date().toISOString();
+
+    // Server-side test email exclusion: allow the full Quote Builder experience
+    // (pricing, reward calculation, success response, and PDF generation) WITHOUT
+    // appending to production Website Leads or creating/updating QuoteRewards rows.
+    if (isExcludedTestEmail(customer.email)) {
+      const testPdfToken = issuePdfToken({
+        submissionId,
+        quoteSessionId,
+        issuedAt: submittedAt,
+        customer,
+        items: pricing.items,
+        selectedCount: pricing.selectedCount,
+        hasCustom: pricing.hasCustom,
+        originalAmount: pricing.originalAmount,
+        discountPercent: rewardSummary.rewardPercentage || 0,
+        discountAmount: rewardSummary.discountAmount,
+        discountedAmount: pricing.discountedAmount,
+        roundingAdjustment: pricing.roundingAdjustment,
+        finalAmount: rewardSummary.finalQuoteAmount,
+        rewardStatus: rewardSummary.rewardStatus,
+        reward: validatedReward
+          ? {
+              rewardId: rewardSummary.rewardId,
+              type: rewardSummary.rewardType,
+              description: rewardSummary.rewardDescription,
+              eligibilityNote: '',
+              expiresAt: rewardSummary.rewardExpiryDate
+            }
+          : null
+      });
+
+      return res.status(200).json({
+        ok: true,
+        testSubmissionExcluded: true,
+        submissionId,
+        quoteId: makeQuoteId(submissionId),
+        quoteSessionId,
+        rewardStatus: rewardSummary.rewardStatus,
+        pricing: {
+          originalAmount: pricing.originalAmount,
+          discountAmount: rewardSummary.discountAmount,
+          discountedAmount: pricing.discountedAmount,
+          roundingAdjustment: pricing.roundingAdjustment,
+          selectedCount: pricing.selectedCount,
+          finalAmount: rewardSummary.finalQuoteAmount,
+          hasCustom: pricing.hasCustom,
+          discountPercent: pricing.discountPercent
+        },
+        reward: validatedReward
+          ? {
+              rewardId: rewardSummary.rewardId,
+              type: rewardSummary.rewardType,
+              description: rewardSummary.rewardDescription,
+              discountPercent: pricing.discountPercent,
+              expiresAt: rewardSummary.rewardExpiryDate,
+              scratched: true,
+              redeemed: true
+            }
+          : null,
+        pdfToken: testPdfToken
+      });
+    }
 
     const sheetPayload = {
       // Legacy-compatible fields preserved intact

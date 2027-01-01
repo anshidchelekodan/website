@@ -380,33 +380,191 @@
       }
     }
 
-    .quote-btn-big {
-      background: linear-gradient(135deg, var(--accent-color) 0%, #15B87D 100%) !important;
-      color: #051512 !important;
-      border: 1px solid rgba(255,255,255,0.4) !important;
-      padding: 0.8rem 2.2rem !important;
-      font-size: 1.05rem !important;
-      font-weight: 800 !important;
+    /* Style 03 — Glass Modern Quote Builder Entry Button */
+    .quote-btn-glass {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 0.72rem 1.35rem !important;
       border-radius: 50px !important;
-      box-shadow: 0 0 25px rgba(46, 230, 166, 0.5) !important;
-      animation: pulse-glow-quote 2.5s infinite !important;
+      background: rgba(17, 17, 17, 0.72) !important;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(98, 255, 176, 0.34) !important;
+      color: var(--text-primary, #f5f5f5) !important;
+      font-family: var(--font-main, 'Montserrat', sans-serif) !important;
+      font-size: 0.9rem !important;
+      font-weight: 600 !important;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32) !important;
+      transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, color 0.25s ease, transform 0.25s ease !important;
+      cursor: pointer;
+    }
+    .quote-btn-glass .qb-cta-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--accent-color, #62ffb0);
+      transition: transform 0.25s ease;
+    }
+    .quote-btn-glass .qb-cta-arrow {
+      color: rgba(245, 245, 245, 0.8);
+    }
+    .quote-btn-glass:hover,
+    .quote-btn-glass:focus-visible {
+      background: rgba(20, 32, 27, 0.82) !important;
+      border-color: rgba(98, 255, 176, 0.72) !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 22px rgba(98, 255, 176, 0.22), 0 8px 24px rgba(0, 0, 0, 0.36) !important;
+      transform: translateY(-1px);
+      outline: none;
+    }
+    .quote-btn-glass:hover .qb-cta-arrow,
+    .quote-btn-glass:focus-visible .qb-cta-arrow {
+      color: var(--accent-color, #62ffb0);
+      transform: translate(2px, -2px);
+    }
+    .quote-btn-glass.active {
+      background: rgba(20, 38, 31, 0.88) !important;
+      border-color: var(--accent-color, #62ffb0) !important;
+      color: #ffffff !important;
+    }
+    @media (max-width: 520px) {
+      .quote-btn-glass {
+        padding: 0.72rem 1.15rem !important;
+        font-size: 0.86rem !important;
+        gap: 8px;
+        min-height: 44px;
+      }
+    }
+
+    /* Meta Ads Billing Selector & Plan Cards inside Quote Builder */
+    .qb-billing-toggle {
+      display: inline-flex;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 50px;
+      background: rgba(5, 5, 5, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .qb-billing-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-main, 'Montserrat', sans-serif);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 7px 16px;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .qb-billing-btn:hover {
+      color: var(--text-primary);
+    }
+    .qb-billing-btn.active {
+      background: rgba(98, 255, 176, 0.14);
+      border-color: rgba(98, 255, 176, 0.55);
+      color: var(--accent-color);
+    }
+    .qb-meta-plan-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 12px;
+      align-items: stretch;
+    }
+    .qb-meta-plan-card {
+      text-align: left;
+      background: rgba(10, 12, 11, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
+      padding: 18px 16px;
+      cursor: pointer;
+      font-family: var(--font-main, 'Montserrat', sans-serif);
+      color: var(--text-primary);
+      transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+      height: 100%;
+    }
+    .qb-meta-plan-card:hover {
+      border-color: rgba(98, 255, 176, 0.45);
+    }
+    .qb-meta-plan-card.active {
+      background: rgba(98, 255, 176, 0.08);
+      border-color: var(--accent-color);
+      box-shadow: 0 0 18px rgba(98, 255, 176, 0.14);
+    }
+    .qb-meta-plan-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .qb-meta-plan-name {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .qb-meta-plan-badge {
+      font-size: 0.62rem;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 1px;
-      margin: 0 10px;
+      letter-spacing: 0.06em;
+      color: var(--accent-color);
+      border: 1px solid rgba(98, 255, 176, 0.4);
+      border-radius: 50px;
+      padding: 2px 8px;
+      white-space: nowrap;
     }
-    .quote-btn-big:hover {
-      box-shadow: 0 0 35px rgba(46, 230, 166, 0.8) !important;
-      transform: translateY(-2px) scale(1.02);
+    .qb-meta-plan-price {
+      font-size: 1.32rem;
+      font-weight: 800;
+      color: var(--accent-color);
+      line-height: 1.15;
     }
-    .quote-btn-big i {
-      color: #051512 !important;
-      font-size: 1.1rem;
-      margin-right: 5px;
+    .qb-meta-plan-price span {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-left: 3px;
     }
-    @keyframes pulse-glow-quote {
-      0% { box-shadow: 0 0 15px rgba(46, 230, 166, 0.4); }
-      50% { box-shadow: 0 0 30px rgba(46, 230, 166, 0.7); }
-      100% { box-shadow: 0 0 15px rgba(46, 230, 166, 0.4); }
+    .qb-meta-plan-features {
+      margin: 0;
+      padding: 0 0 0 15px;
+      font-size: 0.78rem;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+    .qb-meta-plan-features li {
+      margin-bottom: 6px;
+    }
+    .qb-meta-plan-features li:last-child {
+      margin-bottom: 0;
+    }
+    .qb-meta-adspend-note {
+      margin: 8px 0 0 0;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+    @media (max-width: 980px) {
+      .wiz-step-2-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 768px) {
+      .qb-meta-plan-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
     }
 
     @media (max-width: 768px) {
@@ -485,44 +643,18 @@
         <button class="tab-btn" onclick="openTab('video')"><i class="fas fa-video"></i> Video</button>
         <button class="tab-btn" onclick="openTab('web')"><i class="fas fa-laptop-code"></i> Web Design</button>
         <button class="tab-btn" onclick="openTab('growth')"><i class="fas fa-rocket"></i> Packages</button>
-        <button class="tab-btn quote-assistant-card quote-btn-big" onclick="openTab('quote')" aria-label="Build a personalized marketing quote" style="padding: 0.6rem 1.6rem !important; border-radius: 50px !important;">
-          <div class="assistant-character-wrapper" style="margin-right: 2px;">
-            <svg class="owlbot-avatar" viewBox="0 0 72 72" width="38" height="38" aria-hidden="true">
-              <defs>
-                <linearGradient id="owlbotBodyGradTab" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#0f2923" />
-                  <stop offset="100%" stop-color="#050b0a" />
-                </linearGradient>
-                <linearGradient id="owlbotVisorGradTab" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stop-color="#091a16" />
-                  <stop offset="100%" stop-color="#040807" />
-                </linearGradient>
-                <filter id="glowGreenTab" x="-20%" y="-20%" width="140%" height="140%">
-                  <feGaussianBlur stdDeviation="2" result="blur" />
-                  <feComposite in="SourceGraphic" in2="blur" operator="over" />
-                </filter>
-              </defs>
-              <path d="M 22 20 L 16 8 L 26 16 Z" fill="url(#owlbotBodyGradTab)" stroke="#2ee6a6" stroke-width="1.5" stroke-linejoin="round"/>
-              <circle cx="16" cy="8" r="2.5" fill="#2ee6a6" filter="url(#glowGreenTab)"/>
-              <path d="M 50 20 L 56 8 L 46 16 Z" fill="url(#owlbotBodyGradTab)" stroke="#2ee6a6" stroke-width="1.5" stroke-linejoin="round"/>
-              <circle cx="56" cy="8" r="2.5" fill="#2ee6a6" filter="url(#glowGreenTab)"/>
-              <rect x="14" y="16" width="44" height="46" rx="22" fill="url(#owlbotBodyGradTab)" stroke="#2ee6a6" stroke-width="2"/>
-              <rect x="19" y="22" width="34" height="24" rx="12" fill="url(#owlbotVisorGradTab)" stroke="rgba(46, 230, 166, 0.4)" stroke-width="1.5"/>
-              <g class="owlbot-eyes">
-                <ellipse cx="29" cy="33" rx="4.5" ry="5.5" fill="#2ee6a6" filter="url(#glowGreenTab)"/>
-                <circle cx="30.5" cy="31.5" r="1.5" fill="#ffffff"/>
-                <ellipse cx="43" cy="33" rx="4.5" ry="5.5" fill="#2ee6a6" filter="url(#glowGreenTab)"/>
-                <circle cx="44.5" cy="31.5" r="1.5" fill="#ffffff"/>
-              </g>
-              <polygon points="36,37 32,42 40,42" fill="#2ee6a6"/>
-              <path d="M 12 30 C 8 36, 8 46, 14 52" fill="none" stroke="#2ee6a6" stroke-width="2" stroke-linecap="round"/>
-              <path d="M 60 30 C 64 36, 64 46, 58 52" fill="none" stroke="#2ee6a6" stroke-width="2" stroke-linecap="round"/>
-              <circle class="owlbot-core" cx="36" cy="53" r="3" fill="#2ee6a6" filter="url(#glowGreenTab)"/>
-            </svg>
-          </div>
-          <div class="assistant-cta-text" style="display: inline-flex; flex-direction: column; text-align: left;">
-            <span class="assistant-primary-title" style="font-size: 0.95rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;">Build Your Quote <i class="fas fa-arrow-right assistant-arrow" style="font-size: 0.85rem;"></i></span>
-          </div>
+        <button class="tab-btn quote-btn-glass" onclick="openTab('quote')" aria-label="Calculate My Price in Quote Builder">
+          <svg class="qb-cta-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="8" y1="13" x2="16" y2="13"></line>
+            <line x1="8" y1="17" x2="13" y2="17"></line>
+          </svg>
+          <span>Calculate My Price</span>
+          <svg class="qb-cta-icon qb-cta-arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="7" y1="17" x2="17" y2="7"></line>
+            <polyline points="7 7 17 7 17 17"></polyline>
+          </svg>
         </button>
       </div>
     </div>
@@ -1407,14 +1539,15 @@
 /* Step 2 Grid & Live Cart */
 .wiz-step-2-grid {
     display: grid;
-    grid-template-columns: 1.2fr 0.8fr;
-    gap: 30px;
+    grid-template-columns: minmax(0, 1.55fr) minmax(270px, 0.72fr);
+    gap: 28px;
+    align-items: start;
 }
 .wiz-live-cart {
     background: rgba(0,0,0,0.35);
     border: 1px solid rgba(255,255,255,0.08);
     border-radius: 20px;
-    padding: 20px;
+    padding: 24px;
     position: sticky;
     top: 90px;
     box-shadow: 0 20px 40px rgba(0,0,0,0.4);
@@ -1451,9 +1584,10 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 10px 0;
-    border-bottom: 1px solid rgba(255,255,255,0.04);
-    font-size: 0.9rem;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    font-size: 0.88rem;
     color: #ccc;
 }
 .wiz-cart-item:last-child {
@@ -1461,11 +1595,13 @@
 }
 .wiz-cart-item-title {
     font-weight: 500;
+    line-height: 1.35;
 }
 .wiz-cart-item-val {
     color: var(--accent-color);
     font-weight: 700;
-    font-size: 0.95rem;
+    font-size: 0.94rem;
+    white-space: nowrap;
 }
 .wiz-cart-item-remove {
     background: rgba(255,255,255,0.06);
@@ -2184,12 +2320,14 @@
             </div>
             
             <div class="config-item" id="conf-meta">
-                <div class="config-title"><span><i class="fab fa-meta text-accent"></i> Meta Ads Plan</span> <button type="button" class="wiz-remove-btn" onclick="wRemove('meta')"><i class="fas fa-times"></i> Unselect</button></div>
-                <div class="plan-toggle-group">
-                    <div class="plan-btn active" onclick="wPlan('meta','Starter')">Starter (₹9,999)</div>
-                    <div class="plan-btn" onclick="wPlan('meta','Growth')">Growth (₹19,999)</div>
-                    <div class="plan-btn" onclick="wPlan('meta','Premium')">Custom</div>
+                <div class="config-title"><span><i class="fab fa-meta text-accent"></i> Meta Ads Management</span> <button type="button" class="wiz-remove-btn" onclick="wRemove('meta')"><i class="fas fa-times"></i> Unselect</button></div>
+                <div class="qb-billing-toggle" role="group" aria-label="Meta Ads billing period">
+                    <button type="button" class="qb-billing-btn" data-billing="Daily" onclick="wMetaBilling('Daily')">Daily</button>
+                    <button type="button" class="qb-billing-btn" data-billing="Weekly" onclick="wMetaBilling('Weekly')">Weekly</button>
+                    <button type="button" class="qb-billing-btn active" data-billing="Monthly" onclick="wMetaBilling('Monthly')">Monthly</button>
                 </div>
+                <div class="qb-meta-plan-grid" id="qb-meta-plan-grid"></div>
+                <p class="qb-meta-adspend-note">* Management fee only. Advertising spend is billed separately and paid directly by the client.</p>
             </div>
             
             <div class="config-item" id="conf-google">
@@ -2324,15 +2462,41 @@ let wStep = 1;
 const maxSteps = 4;
 const wPrices = {
     seo: { Starter: 14999, Growth: 24999, Premium: 'Custom' },
-    meta: { Starter: 9999, Growth: 19999, Premium: 'Custom' },
+    meta: { Starter: 4999, Growth: 9999, Premium: 14999 },
     google: { Starter: 14999, Growth: 29999, Premium: 'Custom' },
     web: { Starter: 14999, Growth: 29999, Premium: 49999 },
     social: { Starter: 11999, Growth: 19999, Premium: 'Custom' },
     video: { Starter: 9999, Growth: 24999, Premium: 'Custom' }
 };
+const wMetaBillingData = {
+    Daily: {
+        periodLabel: '/day',
+        plans: {
+            Starter: { price: 299, features: ['1 Active Campaign Setup', 'Core Audience Targeting', 'Standard Ad Monitoring', 'Weekly Summary'] },
+            Growth: { price: 499, popular: true, features: ['Up to 3 Campaigns', 'Retargeting Audiences', 'Daily Budget Tuning', 'A/B Testing & Copy', 'Analytics Report'] },
+            Premium: { price: 749, features: ['Unlimited Campaigns', 'Full-Funnel Retargeting', 'Custom Creatives & Hooks', 'Pixel & CAPI Setup', 'Priority Support'] }
+        }
+    },
+    Weekly: {
+        periodLabel: '/week',
+        plans: {
+            Starter: { price: 1499, features: ['1 Campaign Setup', 'Audience Definition', 'Weekly Monitoring', 'Weekly Summary'] },
+            Growth: { price: 2499, popular: true, features: ['Up to 3 Campaigns', 'Lookalike & Retargeting', 'Creative Guidance', 'Daily Bid Optimization', 'Weekly Analytics'] },
+            Premium: { price: 3999, features: ['Unlimited Campaigns', 'Full-Funnel Retargeting', 'Custom Creatives & Hooks', 'Pixel & CAPI Setup', 'Dedicated Manager'] }
+        }
+    },
+    Monthly: {
+        periodLabel: '/mo',
+        plans: {
+            Starter: { price: 4999, features: ['2 Active Campaigns', 'Audience Research', 'Bi-Weekly Optimization', 'Monthly Report', 'Email Support'] },
+            Growth: { price: 9999, popular: true, features: ['Up to 5 Campaigns', 'Retargeting Audiences', 'A/B Testing & Copy', 'Pixel Setup & Tracking', 'Bi-Weekly Strategy Calls'] },
+            Premium: { price: 14999, features: ['Unlimited Campaigns', 'Dynamic Retargeting', 'Custom Designs & Scripts', 'Advanced Pixel & CAPI', '24/7 Dedicated Support'] }
+        }
+    }
+};
 const wServiceNames = {
     seo: 'SEO',
-    meta: 'Meta Ads',
+    meta: 'Meta Ads Management',
     google: 'Google Ads',
     web: 'Web Design',
     social: 'Social Media',
@@ -2341,12 +2505,58 @@ const wServiceNames = {
 
 let wSelections = {
     seo: { sel: false, plan: 'Starter' },
-    meta: { sel: false, plan: 'Starter' },
+    meta: { sel: false, plan: 'Starter', billing: 'Monthly' },
     google: { sel: false, plan: 'Starter' },
     web: { sel: false, plan: 'Starter' },
     social: { sel: false, plan: 'Starter' },
     video: { sel: false, plan: 'Starter' }
 };
+
+function wGetServicePrice(servKey) {
+    const sel = wSelections[servKey];
+    if (servKey === 'meta') {
+        const billing = sel.billing && wMetaBillingData[sel.billing] ? sel.billing : 'Monthly';
+        const periodDef = wMetaBillingData[billing];
+        const planDef = periodDef.plans[sel.plan] || periodDef.plans.Starter;
+        return planDef.price;
+    }
+    return wPrices[servKey][sel.plan];
+}
+
+function wRenderMetaPlans() {
+    const grid = document.getElementById('qb-meta-plan-grid');
+    if (!grid) return;
+    const billing = wSelections.meta.billing && wMetaBillingData[wSelections.meta.billing]
+        ? wSelections.meta.billing
+        : 'Monthly';
+    const periodDef = wMetaBillingData[billing];
+    const conf = document.getElementById('conf-meta');
+    if (conf) {
+        conf.querySelectorAll('.qb-billing-btn').forEach(b => {
+            b.classList.toggle('active', b.getAttribute('data-billing') === billing);
+        });
+    }
+    grid.innerHTML = ['Starter', 'Growth', 'Premium'].map(planName => {
+        const info = periodDef.plans[planName];
+        const isActive = wSelections.meta.plan === planName;
+        const feats = info.features.map(f => `<li>${qbEscapeHtml(f)}</li>`).join('');
+        return `<button type="button" class="qb-meta-plan-card${isActive ? ' active' : ''}" onclick="wPlan('meta','${planName}')">
+            <div class="qb-meta-plan-head">
+                <span class="qb-meta-plan-name">${planName}</span>
+                ${info.popular ? '<span class="qb-meta-plan-badge">Popular</span>' : ''}
+            </div>
+            <div class="qb-meta-plan-price">${qbFormatINR(info.price)}<span>${periodDef.periodLabel}</span></div>
+            <ul class="qb-meta-plan-features">${feats}</ul>
+        </button>`;
+    }).join('');
+}
+
+function wMetaBilling(billing) {
+    if (!wMetaBillingData[billing]) return;
+    wSelections.meta.billing = billing;
+    wRenderMetaPlans();
+    wCalc();
+}
 
 // Reward & Submission Session State (authoritative truth always lives server-side)
 const QB_SESSION_KEY = 'anshidck_qb_session_id';
@@ -2411,7 +2621,7 @@ function qbComputeEstimate() {
     Object.keys(wSelections).forEach(k => {
         if (wSelections[k].sel) {
             selectedCount++;
-            const p = wPrices[k][wSelections[k].plan];
+            const p = wGetServicePrice(k);
             if (p === 'Custom') hasCustom = true;
             else original += p;
         }
@@ -2487,13 +2697,17 @@ function wRemove(serv) {
 
 function wPlan(serv, planName) {
     wSelections[serv].plan = planName;
-    const panel = document.getElementById('conf-' + serv);
-    if (panel) {
-        panel.querySelectorAll('.plan-btn').forEach(b => {
-            b.classList.remove('active');
-            const handler = b.getAttribute('onclick') || '';
-            if (handler.includes("'" + planName + "'")) b.classList.add('active');
-        });
+    if (serv === 'meta') {
+        wRenderMetaPlans();
+    } else {
+        const panel = document.getElementById('conf-' + serv);
+        if (panel) {
+            panel.querySelectorAll('.plan-btn').forEach(b => {
+                b.classList.remove('active');
+                const handler = b.getAttribute('onclick') || '';
+                if (handler.includes("'" + planName + "'")) b.classList.add('active');
+            });
+        }
     }
     wCalc();
 }
@@ -2527,12 +2741,18 @@ function wCalc() {
     let cartHtml = '';
     Object.keys(wSelections).forEach(k => {
         if (wSelections[k].sel) {
-            const p = wPrices[k][wSelections[k].plan];
-            const pStr = p === 'Custom' ? 'Custom' : qbFormatINR(p);
+            const p = wGetServicePrice(k);
+            const isMeta = k === 'meta';
+            const metaBilling = isMeta ? (wSelections.meta.billing || 'Monthly') : '';
+            const metaPeriod = isMeta ? wMetaBillingData[metaBilling].periodLabel : '';
+            const pStr = p === 'Custom' ? 'Custom' : qbFormatINR(p) + metaPeriod;
+            const titleStr = isMeta
+                ? `${wServiceNames[k]} (${wSelections[k].plan} · ${metaBilling})`
+                : `${wServiceNames[k]} (${wSelections[k].plan})`;
             cartHtml += `<div class="wiz-cart-item">
                 <div style="display:flex; align-items:center;">
                     <button type="button" class="wiz-cart-item-remove" onclick="wRemove('${k}')" title="Unselect service"><i class="fas fa-times"></i></button>
-                    <span class="wiz-cart-item-title">${wServiceNames[k]} (${wSelections[k].plan})</span>
+                    <span class="wiz-cart-item-title">${titleStr}</span>
                 </div>
                 <span class="wiz-cart-item-val">${pStr}</span>
             </div>`;
@@ -3111,6 +3331,7 @@ function wUpdateUI() {
             if (wSelections[k].sel) { el.classList.add('active'); any = true; }
             else el.classList.remove('active');
         });
+        wRenderMetaPlans();
         document.getElementById('no-selection-msg').style.display = any ? 'none' : 'block';
     }
 
@@ -3123,10 +3344,16 @@ function wUpdateUI() {
         let html = '';
         Object.keys(wSelections).forEach(k => {
             if (wSelections[k].sel) {
-                const p = wPrices[k][wSelections[k].plan];
-                const pStr = p === 'Custom' ? 'Custom' : qbFormatINR(p);
+                const p = wGetServicePrice(k);
+                const isMeta = k === 'meta';
+                const metaBilling = isMeta ? (wSelections.meta.billing || 'Monthly') : '';
+                const metaPeriod = isMeta ? wMetaBillingData[metaBilling].periodLabel : '';
+                const pStr = p === 'Custom' ? 'Custom' : qbFormatINR(p) + metaPeriod;
+                const labelHtml = isMeta
+                    ? `${wServiceNames[k]}<div style="font-size:0.78rem;color:var(--text-secondary);margin-top:2px;">Plan: ${wSelections[k].plan} · Billing: ${metaBilling} · Management Fee (Ad spend billed separately)</div>`
+                    : `${wServiceNames[k]} (${wSelections[k].plan})`;
                 html += `<div class="review-item">
-                    <span class="review-title">${wServiceNames[k]} (${wSelections[k].plan})</span>
+                    <span class="review-title">${labelHtml}</span>
                     <span class="review-val">${pStr}</span>
                 </div>`;
             }

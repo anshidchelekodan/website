@@ -130,6 +130,8 @@ function issuePdfToken(snapshot) {
       ? snapshot.items.map(i => ({
           label: String(i.label || ''),
           plan: String(i.plan || ''),
+          billing: i.billing ? String(i.billing) : '',
+          periodLabel: i.periodLabel ? String(i.periodLabel) : '',
           price: i.price === 'Custom' ? 'Custom' : Number(i.price) || 0,
           discountEligible: Boolean(i.discountEligible)
         }))
@@ -601,11 +603,16 @@ async function generateQuotationPdfBuffer(data) {
       const numStr = String(i + 1).padStart(2, '0');
       const svcLines = wrapText(clean(item.label, 80), fonts.semibold, 9.6, svcMaxW, supportedGlyphs);
       const isCustom = item.price === 'Custom';
+      const hasBilling = Boolean(item.billing);
       const subText = isCustom
         ? 'Custom scope - final pricing confirmed on discovery call'
-        : 'Eligible service fee';
+        : hasBilling
+          ? `Eligible management fee · Billing: ${clean(item.billing, 16)} · Ad spend billed separately`
+          : 'Eligible service fee';
       const subLines = wrapText(subText, fonts.regular, 7.6, svcMaxW, supportedGlyphs);
-      const planStr = clean(item.plan || 'Standard', 28);
+      const planStr = hasBilling
+        ? clean(`${item.plan || 'Standard'} (${item.billing})`, 32)
+        : clean(item.plan || 'Standard', 28);
       const planLines = wrapText(planStr, fonts.medium, 8.6, planMaxW, supportedGlyphs);
 
       const contentHeight = Math.max(
@@ -641,7 +648,9 @@ async function generateQuotationPdfBuffer(data) {
         py -= 11.5;
       }
 
-      const priceStr = isCustom ? 'Custom' : clean(formatINR(item.price), 28);
+      const priceStr = isCustom
+        ? 'Custom'
+        : clean(formatINR(item.price) + (hasBilling && item.periodLabel ? item.periodLabel : ''), 28);
       const priceFont = isCustom ? fonts.medium : fonts.semibold;
       const priceColor = isCustom ? COL_MUTED : COL_CHARCOAL;
       const priceW = priceFont.widthOfTextAtSize(priceStr, isCustom ? 8.8 : 9.6);

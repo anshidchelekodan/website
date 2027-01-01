@@ -37,13 +37,40 @@ const QUOTE_SERVICES = Object.freeze({
   }),
   meta: Object.freeze({
     id: 'meta',
-    label: 'Meta Ads',
+    label: 'Meta Ads Management',
     category: 'service_fee',
     discountEligible: true,
+    defaultBilling: 'Monthly',
+    billingPeriods: Object.freeze({
+      Daily: Object.freeze({
+        periodLabel: '/day',
+        plans: Object.freeze({
+          Starter: 299,
+          Growth: 499,
+          Premium: 749
+        })
+      }),
+      Weekly: Object.freeze({
+        periodLabel: '/week',
+        plans: Object.freeze({
+          Starter: 1499,
+          Growth: 2499,
+          Premium: 3999
+        })
+      }),
+      Monthly: Object.freeze({
+        periodLabel: '/mo',
+        plans: Object.freeze({
+          Starter: 4999,
+          Growth: 9999,
+          Premium: 14999
+        })
+      })
+    }),
     plans: Object.freeze({
-      Starter: 9999,
-      Growth: 19999,
-      Premium: 'Custom'
+      Starter: 4999,
+      Growth: 9999,
+      Premium: 14999
     })
   }),
   google: Object.freeze({
@@ -103,6 +130,32 @@ const TOKEN_VERSION = 1;
 const EXCLUSION_NOTICE =
   'Percentage discounts apply to eligible service fees only. Advertising spend and third-party pass-through expenses are excluded.';
 
+const FREE_ADDON_FALLBACK = 'Complimentary Service-Specific Consultation';
+
+const FREE_ADDON_BY_SERVICE = Object.freeze({
+  meta: 'Free Meta Pixel & Conversion Tracking Readiness Setup',
+  google: 'Free Google Ads Conversion Tracking Readiness Check',
+  seo: 'Free Basic SEO Audit',
+  social: 'Free Social Media Profile Audit',
+  web: 'Free Google Analytics 4 Setup Readiness Check',
+  branding: 'Free Basic Brand Identity Review'
+});
+
+const FREE_ADDON_PRIORITY = Object.freeze(['meta', 'google', 'seo', 'social', 'web', 'branding']);
+
+function resolveFreeAddonDescription(selections) {
+  if (!selections || typeof selections !== 'object') {
+    return FREE_ADDON_FALLBACK;
+  }
+  for (const id of FREE_ADDON_PRIORITY) {
+    const entry = selections[id];
+    if (entry && entry.sel && FREE_ADDON_BY_SERVICE[id]) {
+      return FREE_ADDON_BY_SERVICE[id];
+    }
+  }
+  return FREE_ADDON_FALLBACK;
+}
+
 const REWARD_POOL = Object.freeze([
   Object.freeze({
     type: 'PCT_5',
@@ -140,7 +193,7 @@ const REWARD_POOL = Object.freeze([
     type: 'FREE_ADDON',
     weight: 15, // 85..99
     label: 'Free Eligible Add-On',
-    description: 'Complimentary basic tracking & SEO readiness check',
+    description: FREE_ADDON_FALLBACK,
     discountPercent: 0,
     eligibilityNote: 'Eligible with any active service quote. Non-monetary value-add delivered during onboarding (INR 0 deducted from quote estimate). Cannot be stacked or redeemed for cash.'
   })
@@ -257,6 +310,21 @@ function getPersistenceMode() {
   return 'apps_script';
 }
 
+const EXCLUDED_TEST_EMAILS = Object.freeze(new Set([
+  'anshidchelekodan@gmail.com',
+  'anshidck727@gmail.com',
+  'sanuck521@gmail.com',
+  'adverixxmedia@gmail.com',
+  'adverixmediawork@gmail.com'
+]));
+
+function isExcludedTestEmail(email) {
+  if (typeof email !== 'string') return false;
+  const normalized = email.trim().toLowerCase();
+  if (!normalized) return false;
+  return EXCLUDED_TEST_EMAILS.has(normalized);
+}
+
 // ── Strict Input Validation ──────────────────────────────────────────────────
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -350,22 +418,49 @@ function sanitizeSelections(rawSelections) {
     const planName = typeof entry.plan === 'string' ? entry.plan.trim() : 'Starter';
     const serviceDef = QUOTE_SERVICES[key];
 
-    if (!Object.prototype.hasOwnProperty.call(serviceDef.plans, planName)) {
-      throw new QuoteRewardError(
-        `Unsupported plan "${planName.slice(0, 32)}" for service "${key}".`,
-        400,
-        'UNKNOWN_PLAN'
+    if (serviceDef.billingPeriods) {
+      const rawBilling = entry.billing !== undefined && entry.billing !== null && String(entry.billing).trim() !== ''
+        ? String(entry.billing).trim()
+        : serviceDef.defaultBilling;
+      const billingKey = Object.keys(serviceDef.billingPeriods).find(
+        b => b.toLowerCase() === rawBilling.toLowerCase()
       );
+      if (!billingKey) {
+        throw new QuoteRewardError(
+          `Unsupported billing period "${rawBilling.slice(0, 32)}" for service "${key}".`,
+          400,
+          'UNKNOWN_BILLING'
+        );
+      }
+      const periodPlans = serviceDef.billingPeriods[billingKey].plans;
+      if (!Object.prototype.hasOwnProperty.call(periodPlans, planName)) {
+        throw new QuoteRewardError(
+          `Unsupported plan "${planName.slice(0, 32)}" for service "${key}".`,
+          400,
+          'UNKNOWN_PLAN'
+        );
+      }
+      normalized[key] = { sel: isSelected, plan: planName, billing: billingKey };
+    } else {
+      if (!Object.prototype.hasOwnProperty.call(serviceDef.plans, planName)) {
+        throw new QuoteRewardError(
+          `Unsupported plan "${planName.slice(0, 32)}" for service "${key}".`,
+          400,
+          'UNKNOWN_PLAN'
+        );
+      }
+      normalized[key] = { sel: isSelected, plan: planName };
     }
-
-    normalized[key] = { sel: isSelected, plan: planName };
     if (isSelected) selectedCount++;
   }
 
   // Ensure every allowed service has an explicit normalized entry
   for (const id of ALLOWED_SERVICE_IDS) {
     if (!Object.prototype.hasOwnProperty.call(normalized, id)) {
-      normalized[id] = { sel: false, plan: 'Starter' };
+      const svc = QUOTE_SERVICES[id];
+      normalized[id] = svc.billingPeriods
+        ? { sel: false, plan: 'Starter', billing: svc.defaultBilling }
+        : { sel: false, plan: 'Starter' };
     }
   }
 
@@ -417,7 +512,17 @@ function calculateQuotePricing(rawSelections, reward = null, options = {}) {
     if (!sel.sel) continue;
 
     const svc = QUOTE_SERVICES[id];
-    const price = svc.plans[sel.plan];
+    let price;
+    let billing = null;
+    let periodLabel = '';
+    if (svc.billingPeriods) {
+      billing = sel.billing || svc.defaultBilling;
+      const periodDef = svc.billingPeriods[billing];
+      price = periodDef.plans[sel.plan];
+      periodLabel = periodDef.periodLabel;
+    } else {
+      price = svc.plans[sel.plan];
+    }
     const isCustom = price === 'Custom';
 
     if (isCustom) {
@@ -429,14 +534,19 @@ function calculateQuotePricing(rawSelections, reward = null, options = {}) {
       }
     }
 
-    items.push({
+    const item = {
       id: svc.id,
       label: svc.label,
       plan: sel.plan,
       price: isCustom ? 'Custom' : price,
       category: svc.category,
       discountEligible: svc.discountEligible && !isCustom
-    });
+    };
+    if (billing) {
+      item.billing = billing;
+      item.periodLabel = periodLabel;
+    }
+    items.push(item);
   }
 
   // Optional explicit ad spend / third-party pass-through exclusion guard.
@@ -509,7 +619,7 @@ function sanitizeNonNegativePassThrough(value) {
 
 // ── Reward Generation (CSPRNG) ───────────────────────────────────────────────
 
-function rollRewardCandidate(quoteSessionId) {
+function rollRewardCandidate(quoteSessionId, selections = null) {
   const roll = crypto.randomInt(100); // Uniform 0..99, CSPRNG
   let cumulative = 0;
   let chosen = REWARD_POOL[REWARD_POOL.length - 1];
@@ -525,13 +635,16 @@ function rollRewardCandidate(quoteSessionId) {
   const now = Date.now();
   const expiresAt = now + REWARD_TTL_MS;
   const rewardId = `RWD-${crypto.randomBytes(6).toString('hex').toUpperCase()}`;
+  const description = chosen.type === 'FREE_ADDON'
+    ? resolveFreeAddonDescription(selections)
+    : chosen.description;
 
   return {
     rewardId,
     quoteSessionId,
     type: chosen.type,
     label: chosen.label,
-    description: chosen.description,
+    description,
     discountPercent: Math.min(chosen.discountPercent, MAX_DISCOUNT_PERCENT),
     eligibilityNote: chosen.eligibilityNote,
     generatedAt: new Date(now).toISOString(),
@@ -1179,8 +1292,13 @@ function buildLeadMessage(customer, pricing, rewardSummary) {
     details += 'None selected.\n';
   } else {
     for (const item of pricing.items) {
-      const priceLabel = item.price === 'Custom' ? 'Custom Pricing' : `INR ${item.price.toLocaleString('en-IN')}`;
-      details += `- ${item.label}: ${item.plan} (${priceLabel})\n`;
+      if (item.billing) {
+        const feeLabel = `INR ${item.price.toLocaleString('en-IN')}${item.periodLabel || ''}`;
+        details += `- ${item.label}: Plan: ${item.plan} | Billing: ${item.billing} | Management Fee: ${feeLabel} (Ad spend billed separately)\n`;
+      } else {
+        const priceLabel = item.price === 'Custom' ? 'Custom Pricing' : `INR ${item.price.toLocaleString('en-IN')}`;
+        details += `- ${item.label}: ${item.plan} (${priceLabel})\n`;
+      }
     }
   }
   details += `\nOriginal Estimate: INR ${pricing.originalAmount.toLocaleString('en-IN')}${pricing.hasCustom ? ' +' : ''}`;
@@ -1233,6 +1351,9 @@ module.exports = {
   ALLOWED_SERVICE_IDS,
   REWARD_POOL,
   REWARD_BY_TYPE,
+  FREE_ADDON_BY_SERVICE,
+  FREE_ADDON_FALLBACK,
+  resolveFreeAddonDescription,
   MAX_DISCOUNT_PERCENT,
   REWARD_TTL_MS,
   REWARD_COOKIE_NAME,
@@ -1244,6 +1365,7 @@ module.exports = {
   getKvConfig,
   getPersistenceMode,
   isValidUuidV4,
+  isExcludedTestEmail,
   requireQuoteSessionId,
   requireSubmissionId,
   sanitizeSelections,
